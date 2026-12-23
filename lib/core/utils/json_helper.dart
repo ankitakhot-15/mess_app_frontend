@@ -33,7 +33,8 @@ class J {
   static String refId(dynamic v) => v is Map ? id(map(v)) : str(v);
 
   /// First non-empty string among [keys].
-  static String firstStr(Map<String, dynamic> j, List<String> keys, [String d = '']) {
+  static String firstStr(Map<String, dynamic> j, List<String> keys,
+      [String d = '']) {
     for (final k in keys) {
       final v = j[k];
       if (v != null && v.toString().trim().isNotEmpty) return v.toString();

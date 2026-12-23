@@ -105,7 +105,9 @@ class ApiService {
       final http.Response response;
       switch (method) {
         case 'GET':
-          response = await _client.get(uri, headers: headers).timeout(ApiConstants.timeout);
+          response = await _client
+              .get(uri, headers: headers)
+              .timeout(ApiConstants.timeout);
           break;
         case 'POST':
           response = await _client
@@ -123,7 +125,9 @@ class ApiService {
               .timeout(ApiConstants.timeout);
           break;
         case 'DELETE':
-          response = await _client.delete(uri, headers: headers).timeout(ApiConstants.timeout);
+          response = await _client
+              .delete(uri, headers: headers)
+              .timeout(ApiConstants.timeout);
           break;
         default:
           throw UnknownException('Unsupported method: $method');
@@ -137,7 +141,9 @@ class ApiService {
       final ex = _toApiException(e);
       AppLogger.e('API failed: $method $endpoint',
           error: ex, stackTrace: ex is UnknownException ? st : null);
-      if (ex is UnauthorizedException && requiresAuth) await _onSessionExpired();
+      if (ex is UnauthorizedException && requiresAuth) {
+        await _onSessionExpired();
+      }
       return ApiResponse<T>.error(ex.message, code: ex.code);
     }
   }
@@ -159,9 +165,11 @@ class ApiService {
       if (json is! Map || json['success'] != true) throw DataParseException();
       return ApiResponse<T>.success(
         parser(json['data']),
-        message: message ?? 'यशस्वी',
+        message: message ?? 'यशस्वी'.tr,
         code: status,
-        meta: json['meta'] is Map ? Map<String, dynamic>.from(json['meta'] as Map) : const {},
+        meta: json['meta'] is Map
+            ? Map<String, dynamic>.from(json['meta'] as Map)
+            : const {},
       );
     }
     throw _exceptionFromStatus(status, message);
@@ -178,7 +186,9 @@ class ApiService {
           .map((e) => e['message']?.toString() ?? '')
           .where((s) => s.isNotEmpty)
           .toList();
-      if (lines.isNotEmpty) return [if (base != null) base, ...lines].join('\n');
+      if (lines.isNotEmpty) {
+        return [if (base != null) base, ...lines].join('\n');
+      }
     }
     return base;
   }
@@ -204,9 +214,15 @@ class ApiService {
 
   ApiException _toApiException(Object e) {
     if (e is ApiException) return e;
-    if (e is SocketException || e is http.ClientException) return NoInternetException();
-    if (e is TimeoutException) return RequestTimeoutException();
-    if (e is FormatException || e is TypeError) return DataParseException();
+    if (e is SocketException || e is http.ClientException) {
+      return NoInternetException();
+    }
+    if (e is TimeoutException) {
+      return RequestTimeoutException();
+    }
+    if (e is FormatException || e is TypeError) {
+      return DataParseException();
+    }
     return UnknownException();
   }
 

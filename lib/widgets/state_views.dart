@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import '../core/app_text_styles.dart';
@@ -11,7 +12,8 @@ class ErrorView extends StatelessWidget {
   final int? code;
   final VoidCallback onRetry;
 
-  const ErrorView({super.key, required this.message, this.code, required this.onRetry});
+  const ErrorView(
+      {super.key, required this.message, this.code, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +21,8 @@ class ErrorView extends StatelessWidget {
       padding: EdgeInsets.all(Responsive.w(20)),
       child: Column(
         children: [
-          Icon(Icons.cloud_off_rounded, size: Responsive.w(48), color: AppColors.error),
+          Icon(Icons.cloud_off_rounded,
+              size: Responsive.w(48), color: AppColors.error),
           SizedBox(height: Responsive.w(8)),
           Text(message, textAlign: TextAlign.center, style: AppTextStyles.body),
           if (code != null) ...[
@@ -27,7 +30,10 @@ class ErrorView extends StatelessWidget {
             Text('Error code: $code', style: AppTextStyles.caption),
           ],
           SizedBox(height: Responsive.w(14)),
-          CommonButton(text: 'पुन्हा प्रयत्न करा', icon: Icons.refresh_rounded, onPressed: onRetry),
+          CommonButton(
+              text: 'पुन्हा प्रयत्न करा'.tr,
+              icon: Icons.refresh_rounded,
+              onPressed: onRetry),
         ],
       ),
     );
@@ -48,7 +54,8 @@ class EmptyView extends StatelessWidget {
         children: [
           Text(emoji, style: TextStyle(fontSize: Responsive.sp(48))),
           SizedBox(height: Responsive.w(6)),
-          Text(text, textAlign: TextAlign.center, style: AppTextStyles.bodyGrey),
+          Text(text,
+              textAlign: TextAlign.center, style: AppTextStyles.bodyGrey),
         ],
       ),
     );

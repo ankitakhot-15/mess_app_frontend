@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import '../core/utils/json_helper.dart';
 import 'menu_item.dart';
 
@@ -24,7 +25,7 @@ class MessModel {
 
   factory MessModel.fromJson(Map<String, dynamic> j) => MessModel(
         id: J.str(j['mavshiId'] ?? j['id'] ?? j['_id']),
-        messName: J.firstStr(j, ['messName', 'name'], 'मेस'),
+        messName: J.firstStr(j, ['messName', 'name'], 'मेस'.tr),
         ownerName: J.firstStr(j, ['fullName', 'ownerName']),
         areaName: J.str(j['areaName']),
         pincode: J.str(j['pincode']),
@@ -41,8 +42,14 @@ class MessDetail {
   const MessDetail({required this.mess, required this.menu});
 
   factory MessDetail.fromJson(Map<String, dynamic> j) {
-    final messMap = j['mess'] is Map ? J.map(j['mess']) : (j['mavshi'] is Map ? J.map(j['mavshi']) : j);
-    final menuRaw = j['menu'] ?? j['items'] ?? j['menuItems'] ?? messMap['menu'] ?? messMap['items'];
+    final messMap = j['mess'] is Map
+        ? J.map(j['mess'])
+        : (j['mavshi'] is Map ? J.map(j['mavshi']) : j);
+    final menuRaw = j['menu'] ??
+        j['items'] ??
+        j['menuItems'] ??
+        messMap['menu'] ??
+        messMap['items'];
     return MessDetail(
       mess: MessModel.fromJson(messMap),
       menu: J.list(menuRaw).map(MenuItem.fromJson).toList(),

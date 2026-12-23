@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import '../core/app_text_styles.dart';
@@ -37,16 +38,16 @@ class MenuCard extends StatelessWidget {
             width: Responsive.w(60),
             height: Responsive.w(60),
             alignment: Alignment.center,
-            decoration:
-                const BoxDecoration(color: AppColors.cream, shape: BoxShape.circle),
+            decoration: const BoxDecoration(
+                color: AppColors.cream, shape: BoxShape.circle),
             child: item.imageUrl.isNotEmpty
                 ? ClipOval(
                     child: Image.network(item.imageUrl,
                         width: Responsive.w(60),
                         height: Responsive.w(60),
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) =>
-                            Text('🍱', style: TextStyle(fontSize: Responsive.sp(30)))))
+                        errorBuilder: (_, __, ___) => Text('🍱',
+                            style: TextStyle(fontSize: Responsive.sp(30)))))
                 : Text('🍱', style: TextStyle(fontSize: Responsive.sp(30))),
           ),
           SizedBox(width: Responsive.w(12)),
@@ -58,9 +59,12 @@ class MenuCard extends StatelessWidget {
                   children: [
                     Icon(Icons.circle,
                         size: Responsive.w(10),
-                        color: item.isVeg ? AppColors.primaryGreen : AppColors.heartRed),
+                        color: item.isVeg
+                            ? AppColors.primaryGreen
+                            : AppColors.heartRed),
                     SizedBox(width: Responsive.w(5)),
-                    Expanded(child: Text(item.name, style: AppTextStyles.cardTitle)),
+                    Expanded(
+                        child: Text(item.name, style: AppTextStyles.cardTitle)),
                   ],
                 ),
                 if (item.description.isNotEmpty)
@@ -68,17 +72,20 @@ class MenuCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.caption),
-                Text('${MealTypes.label(item.mealType)}  •  ${FoodTypes.label(item.foodType)}',
+                Text(
+                    '${MealTypes.label(item.mealType)}  •  ${FoodTypes.label(item.foodType)}',
                     style: AppTextStyles.caption),
                 SizedBox(height: Responsive.w(6)),
                 Text('₹${item.priceFor(plan)}  / ${plan.label}',
-                    style: AppTextStyles.subHeading.copyWith(color: AppColors.primaryOrange)),
+                    style: AppTextStyles.subHeading
+                        .copyWith(color: AppColors.primaryOrange)),
               ],
             ),
           ),
           SizedBox(width: Responsive.w(8)),
           if (!item.available)
-            Text('उपलब्ध नाही', style: AppTextStyles.caption.copyWith(color: AppColors.error))
+            Text('उपलब्ध नाही'.tr,
+                style: AppTextStyles.caption.copyWith(color: AppColors.error))
           else
             quantity == 0 ? _addButton() : _stepper(),
         ],
@@ -94,7 +101,7 @@ class MenuCard extends StatelessWidget {
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(Responsive.w(12))),
         ),
-        child: Text('जोडा',
+        child: Text('जोडा'.tr,
             style: AppTextStyles.label.copyWith(color: AppColors.primaryGreen)),
       );
 
@@ -108,7 +115,8 @@ class MenuCard extends StatelessWidget {
           children: [
             _stepBtn(Icons.remove_rounded, onRemove),
             Text('$quantity',
-                style: AppTextStyles.button.copyWith(fontSize: Responsive.sp(15))),
+                style:
+                    AppTextStyles.button.copyWith(fontSize: Responsive.sp(15))),
             _stepBtn(Icons.add_rounded, onAdd),
           ],
         ),

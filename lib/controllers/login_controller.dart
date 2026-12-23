@@ -34,12 +34,14 @@ class LoginController extends GetxController {
 
     final auth = response.data!;
     if (!auth.hasToken) {
-      AppSnackbar.error('सर्व्हरकडून टोकन मिळाले नाही');
+      AppSnackbar.error('सर्व्हरकडून टोकन मिळाले नाही'.tr);
       return;
     }
     // ADMIN (or unknown role) has no screen in this app
     if (AuthService.homeRouteFor(auth.user.role) == null) {
-      AppSnackbar.info('हे ॲप ग्राहक, मावशी आणि डिलिव्हरी बॉयसाठी आहे. अ‍ॅडमिनने वेब पॅनल वापरावे.');
+      AppSnackbar.info(
+          'हे ॲप ग्राहक, मावशी आणि डिलिव्हरी बॉयसाठी आहे. अ‍ॅडमिनने वेब पॅनल वापरावे.'
+              .tr);
       return;
     }
 

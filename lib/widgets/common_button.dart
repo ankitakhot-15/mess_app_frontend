@@ -45,12 +45,17 @@ class CommonButton extends StatelessWidget {
                 Icon(icon, size: Responsive.w(20)),
                 SizedBox(width: Responsive.w(8)),
               ],
-              Text(
-                text,
-                style: isOutlined
-                    ? AppTextStyles.button
-                        .copyWith(color: AppColors.primaryOrange)
-                    : AppTextStyles.button,
+              Flexible(
+                child: Text(
+                  text,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: isOutlined
+                      ? AppTextStyles.button
+                          .copyWith(color: AppColors.primaryOrange)
+                      : AppTextStyles.button,
+                ),
               ),
             ],
           );
@@ -65,6 +70,8 @@ class CommonButton extends StatelessWidget {
                 foregroundColor: AppColors.primaryOrange,
                 side: const BorderSide(
                     color: AppColors.primaryOrange, width: 1.5),
+                padding: EdgeInsets.symmetric(
+                    horizontal: Responsive.w(8), vertical: Responsive.w(4)),
                 shape: shape,
               ),
               child: child,
@@ -75,7 +82,9 @@ class CommonButton extends StatelessWidget {
                 backgroundColor: bg,
                 foregroundColor: AppColors.white,
                 elevation: 3,
-                shadowColor: bg.withOpacity(0.4),
+                shadowColor: bg.withValues(alpha: 0.4),
+                padding: EdgeInsets.symmetric(
+                    horizontal: Responsive.w(8), vertical: Responsive.w(4)),
                 shape: shape,
               ),
               child: child,

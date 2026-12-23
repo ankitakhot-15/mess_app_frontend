@@ -10,8 +10,8 @@ class AppDialogs {
   static Future<bool> confirm({
     required String title,
     required String message,
-    String yes = 'होय',
-    String no = 'नाही',
+    String? yes,
+    String? no,
   }) async {
     final r = await Get.dialog<bool>(AlertDialog(
       backgroundColor: AppColors.white,
@@ -20,9 +20,11 @@ class AppDialogs {
       actions: [
         TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text(no, style: AppTextStyles.link.copyWith(color: AppColors.grey))),
+            child: Text(no ?? 'नाही'.tr,
+                style: AppTextStyles.link.copyWith(color: AppColors.grey))),
         TextButton(
-            onPressed: () => Get.back(result: true), child: Text(yes, style: AppTextStyles.link)),
+            onPressed: () => Get.back(result: true),
+            child: Text(yes ?? 'होय'.tr, style: AppTextStyles.link)),
       ],
     ));
     return r ?? false;
@@ -32,14 +34,14 @@ class AppDialogs {
   static Future<String?> prompt({
     required String title,
     required String hint,
-    String confirmText = 'ठीक आहे',
+    String? confirmText,
     bool required = false,
     int minLength = 0,
   }) =>
       Get.dialog<String>(_PromptDialog(
         title: title,
         hint: hint,
-        confirmText: confirmText,
+        confirmText: confirmText ?? 'ठीक आहे'.tr,
         required: required,
         minLength: minLength,
       ));
@@ -77,11 +79,12 @@ class _PromptDialogState extends State<_PromptDialog> {
   void _submit() {
     final t = _c.text.trim();
     if (widget.required && t.isEmpty) {
-      setState(() => _error = 'कृपया माहिती टाका');
+      setState(() => _error = 'कृपया माहिती टाका'.tr);
       return;
     }
     if (t.length < widget.minLength && (widget.required || t.isNotEmpty)) {
-      setState(() => _error = 'किमान ${widget.minLength} अक्षरे टाका');
+      setState(() => _error = 'किमान @count अक्षरे टाका'
+          .trParams({'count': '${widget.minLength}'}));
       return;
     }
     Get.back(result: t);
@@ -102,8 +105,11 @@ class _PromptDialogState extends State<_PromptDialog> {
       actions: [
         TextButton(
             onPressed: () => Get.back(),
-            child: Text('रद्द करा', style: AppTextStyles.link.copyWith(color: AppColors.grey))),
-        TextButton(onPressed: _submit, child: Text(widget.confirmText, style: AppTextStyles.link)),
+            child: Text('रद्द करा'.tr,
+                style: AppTextStyles.link.copyWith(color: AppColors.grey))),
+        TextButton(
+            onPressed: _submit,
+            child: Text(widget.confirmText, style: AppTextStyles.link)),
       ],
     );
   }

@@ -60,7 +60,8 @@ class MenuItem {
       foodType: J.str(j['foodType'], 'VEG'),
       price: J.number(j['price'] ?? prices['DAY']),
       weeklyPrice: j['weeklyPrice'] == null ? null : J.number(j['weeklyPrice']),
-      monthlyPrice: j['monthlyPrice'] == null ? null : J.number(j['monthlyPrice']),
+      monthlyPrice:
+          j['monthlyPrice'] == null ? null : J.number(j['monthlyPrice']),
       available: J.boolean(j['available'], true),
       imageUrl: J.firstStr(j, ['imageUrl', 'image']),
       prices: prices,

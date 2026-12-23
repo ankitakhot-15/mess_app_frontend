@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../app_colors.dart';
 
 /// Roles returned by the backend (`user.role`).
@@ -27,9 +28,18 @@ enum OrderPlan {
   month('MONTH', 'महिना', 30);
 
   final String value;
-  final String label;
+  final String _label;
   final int days;
-  const OrderPlan(this.value, this.label, this.days);
+  const OrderPlan(this.value, this._label, this.days);
+
+  String get label => _label.tr;
+
+  static String labelFor(String value) {
+    for (final plan in values) {
+      if (plan.value == value.toUpperCase()) return plan.label;
+    }
+    return value;
+  }
 }
 
 enum PaymentMethod {
@@ -37,8 +47,10 @@ enum PaymentMethod {
   cod('COD', 'कॅश ऑन डिलिव्हरी');
 
   final String value;
-  final String label;
-  const PaymentMethod(this.value, this.label);
+  final String _label;
+  const PaymentMethod(this.value, this._label);
+
+  String get label => _label.tr;
 }
 
 /// Allowed values of `mealType` / `foodType` (menu items).
@@ -48,13 +60,13 @@ class MealTypes {
   static String label(String v) {
     switch (v) {
       case 'BREAKFAST':
-        return 'नाश्ता';
+        return 'नाश्ता'.tr;
       case 'LUNCH':
-        return 'दुपारचे जेवण';
+        return 'दुपारचे जेवण'.tr;
       case 'DINNER':
-        return 'रात्रीचे जेवण';
+        return 'रात्रीचे जेवण'.tr;
       case 'FULL_DAY':
-        return 'पूर्ण दिवस';
+        return 'पूर्ण दिवस'.tr;
       default:
         return v;
     }
@@ -67,11 +79,11 @@ class FoodTypes {
   static String label(String v) {
     switch (v) {
       case 'VEG':
-        return 'शाकाहारी';
+        return 'शाकाहारी'.tr;
       case 'NON_VEG':
-        return 'मांसाहारी';
+        return 'मांसाहारी'.tr;
       case 'BOTH':
-        return 'शाकाहारी + मांसाहारी';
+        return 'शाकाहारी + मांसाहारी'.tr;
       default:
         return v;
     }
@@ -93,28 +105,34 @@ class OrderStatus {
   static const delivered = 'DELIVERED';
 
   /// Statuses for which the customer can see tracking.
-  static const trackable = {accepted, preparing, ready, outForDelivery, delivered};
+  static const trackable = {
+    accepted,
+    preparing,
+    ready,
+    outForDelivery,
+    delivered
+  };
 
   static String label(String s) {
     switch (s) {
       case paymentPending:
-        return 'पेमेंट बाकी';
+        return 'पेमेंट बाकी'.tr;
       case placed:
-        return 'ऑर्डर दिली';
+        return 'ऑर्डर दिली'.tr;
       case accepted:
-        return 'स्वीकारली';
+        return 'स्वीकारली'.tr;
       case rejected:
-        return 'नाकारली';
+        return 'नाकारली'.tr;
       case cancelled:
-        return 'रद्द केली';
+        return 'रद्द केली'.tr;
       case preparing:
-        return 'तयारी सुरू';
+        return 'तयारी सुरू'.tr;
       case ready:
-        return 'तयार आहे';
+        return 'तयार आहे'.tr;
       case outForDelivery:
-        return 'डिलिव्हरीसाठी निघाली';
+        return 'डिलिव्हरीसाठी निघाली'.tr;
       case delivered:
-        return 'पोहोचली';
+        return 'पोहोचली'.tr;
       default:
         return s;
     }

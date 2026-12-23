@@ -9,7 +9,8 @@ class Panel extends StatelessWidget {
   final EdgeInsetsGeometry? margin;
   final VoidCallback? onTap;
 
-  const Panel({super.key, required this.child, this.padding, this.margin, this.onTap});
+  const Panel(
+      {super.key, required this.child, this.padding, this.margin, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +26,7 @@ class Panel extends StatelessWidget {
       child: child,
     );
     if (onTap == null) return box;
-    return GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: box);
+    return GestureDetector(
+        onTap: onTap, behavior: HitTestBehavior.opaque, child: box);
   }
 }

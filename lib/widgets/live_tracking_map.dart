@@ -51,8 +51,9 @@ class _LiveTrackingMapState extends State<LiveTrackingMap> {
           _pos = p;
           _firstTry = true;
         });
-        if (_mapReady)
+        if (_mapReady) {
           _map.move(p, _map.camera.zoom); // follow the delivery boy
+        }
       } else if (!_firstTry) {
         setState(() => _firstTry = true);
       }

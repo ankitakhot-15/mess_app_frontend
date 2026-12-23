@@ -71,7 +71,7 @@ class RegisterController extends GetxController {
     FocusManager.instance.primaryFocus?.unfocus();
     if (!(formKey.currentState?.validate() ?? false)) return;
     if (role.value == UserRole.mavshi && pricing.isEmpty) {
-      AppSnackbar.error('कृपया किमान एक मेनू आयटम जोडा');
+      AppSnackbar.error('कृपया किमान एक मेनू आयटम जोडा'.tr);
       return;
     }
 
@@ -146,10 +146,19 @@ class RegisterController extends GetxController {
   @override
   void onClose() {
     for (final c in [
-      fullNameController, mobileController, passwordController, addressController,
-      areaNameController, pincodeController, emailController, vehicleNumberController,
-      licenseNumberController, messNameController, experienceController,
-      startMonthController, startYearController,
+      fullNameController,
+      mobileController,
+      passwordController,
+      addressController,
+      areaNameController,
+      pincodeController,
+      emailController,
+      vehicleNumberController,
+      licenseNumberController,
+      messNameController,
+      experienceController,
+      startMonthController,
+      startYearController,
     ]) {
       c.dispose();
     }

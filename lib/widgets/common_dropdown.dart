@@ -35,7 +35,7 @@ class CommonDropdown<T> extends StatelessWidget {
         Text(label, style: AppTextStyles.label),
         SizedBox(height: Responsive.w(6)),
         DropdownButtonFormField<T>(
-          value: value,
+          initialValue: value,
           isExpanded: true,
           style: AppTextStyles.body,
           decoration: InputDecoration(
@@ -45,12 +45,14 @@ class CommonDropdown<T> extends StatelessWidget {
                 horizontal: Responsive.w(16), vertical: Responsive.w(12)),
             prefixIcon: prefixIcon == null
                 ? null
-                : Icon(prefixIcon, color: AppColors.primaryOrange, size: Responsive.w(22)),
+                : Icon(prefixIcon,
+                    color: AppColors.primaryOrange, size: Responsive.w(22)),
             enabledBorder: _border(AppColors.lightGrey),
             focusedBorder: _border(AppColors.primaryGreen),
           ),
           items: items
-              .map((e) => DropdownMenuItem<T>(value: e, child: Text(itemLabel(e))))
+              .map((e) =>
+                  DropdownMenuItem<T>(value: e, child: Text(itemLabel(e))))
               .toList(),
           onChanged: (v) {
             if (v != null) onChanged(v);

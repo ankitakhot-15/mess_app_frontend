@@ -18,6 +18,7 @@ import '../../widgets/menu_item_form_sheet.dart';
 import '../../widgets/order_card.dart';
 import '../../widgets/panel.dart';
 import '../../widgets/state_views.dart';
+import '../../widgets/language_switcher.dart';
 
 /// MAVSHI (mess owner) dashboard.
 ///  PENDING / REJECTED -> status screen (rejected can edit + resubmit)
@@ -30,13 +31,15 @@ class MavshiHomeScreen extends GetView<MavshiHomeController> {
         title: Text(controller.messName,
             style: AppTextStyles.subHeading.copyWith(color: Colors.white)),
         actions: [
+          const LanguageSwitcher(color: Colors.white),
           IconButton(
-            tooltip: 'सूचना',
+            tooltip: 'सूचना'.tr,
             onPressed: () => Get.toNamed(AppRoutes.notifications),
-            icon: const Icon(Icons.notifications_none_rounded, color: Colors.white),
+            icon: const Icon(Icons.notifications_none_rounded,
+                color: Colors.white),
           ),
           IconButton(
-            tooltip: 'लॉगआउट',
+            tooltip: 'लॉगआउट'.tr,
             onPressed: controller.logout,
             icon: const Icon(Icons.logout_rounded, color: Colors.white),
           ),
@@ -52,11 +55,16 @@ class MavshiHomeScreen extends GetView<MavshiHomeController> {
         : (rejected ? Icons.cancel_rounded : Icons.block_rounded);
     final color = pending ? AppColors.primaryOrange : AppColors.error;
     final title = pending
-        ? 'अ‍ॅडमिनच्या मंजुरीची प्रतीक्षा'
-        : (rejected ? 'विनंती नाकारली' : 'खाते बंद आहे (${s.status})');
+        ? 'अ‍ॅडमिनच्या मंजुरीची प्रतीक्षा'.tr
+        : (rejected
+            ? 'विनंती नाकारली'.tr
+            : 'खाते बंद आहे (@status)'.trParams({'status': s.status}));
     final message = pending
         ? 'तुमची मेस नोंदणी तपासली जात आहे. मंजूर झाल्यावर तुम्हाला सूचना मिळेल.'
-        : (s.rejectionReason.isNotEmpty ? s.rejectionReason : 'कृपया अ‍ॅडमिनशी संपर्क साधा.');
+            .tr
+        : (s.rejectionReason.isNotEmpty
+            ? s.rejectionReason
+            : 'कृपया अ‍ॅडमिनशी संपर्क साधा.'.tr);
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -65,16 +73,20 @@ class MavshiHomeScreen extends GetView<MavshiHomeController> {
         SizedBox(height: Responsive.w(30)),
         Icon(icon, size: Responsive.w(80), color: color),
         SizedBox(height: Responsive.w(12)),
-        Text(title, textAlign: TextAlign.center, style: AppTextStyles.heading.copyWith(color: color)),
+        Text(title,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.heading.copyWith(color: color)),
         SizedBox(height: Responsive.w(8)),
         Text(message, textAlign: TextAlign.center, style: AppTextStyles.body),
         SizedBox(height: Responsive.w(24)),
         CommonButton(
-            text: 'स्थिती तपासा', icon: Icons.refresh_rounded, onPressed: controller.loadStatus),
+            text: 'स्थिती तपासा'.tr,
+            icon: Icons.refresh_rounded,
+            onPressed: controller.loadStatus),
         if (rejected) ...[
           SizedBox(height: Responsive.w(12)),
           CommonButton(
-            text: 'माहिती सुधारा आणि पुन्हा पाठवा',
+            text: 'माहिती सुधारा आणि पुन्हा पाठवा'.tr,
             icon: Icons.edit_rounded,
             isOutlined: true,
             onPressed: _openResubmit,
@@ -95,7 +107,8 @@ class MavshiHomeScreen extends GetView<MavshiHomeController> {
 
     Get.bottomSheet(
       Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(Get.context!).viewInsets.bottom),
+        padding: EdgeInsets.only(
+            bottom: MediaQuery.of(Get.context!).viewInsets.bottom),
         child: SingleChildScrollView(
           padding: EdgeInsets.all(Responsive.w(20)),
           child: Form(
@@ -103,30 +116,30 @@ class MavshiHomeScreen extends GetView<MavshiHomeController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('माहिती सुधारा', style: AppTextStyles.heading),
+                Text('माहिती सुधारा'.tr, style: AppTextStyles.heading),
                 gap,
                 CommonTextField(
-                    label: 'मेसचे नाव',
-                    hint: 'मेसचे नाव',
+                    label: 'मेसचे नाव'.tr,
+                    hint: 'मेसचे नाव'.tr,
                     controller: mess,
-                    validator: (v) => Validators.required(v, 'मेसचे नाव')),
+                    validator: (v) => Validators.required(v, 'मेसचे नाव'.tr)),
                 gap,
                 CommonTextField(
-                    label: 'पत्ता',
-                    hint: 'पत्ता',
+                    label: 'पत्ता'.tr,
+                    hint: 'पत्ता'.tr,
                     controller: address,
                     maxLines: 2,
-                    validator: (v) => Validators.required(v, 'पत्ता')),
+                    validator: (v) => Validators.required(v, 'पत्ता'.tr)),
                 gap,
                 CommonTextField(
-                    label: 'परिसर / एरिया',
-                    hint: 'परिसर',
+                    label: 'परिसर / एरिया'.tr,
+                    hint: 'परिसर'.tr,
                     controller: area,
-                    validator: (v) => Validators.required(v, 'परिसर')),
+                    validator: (v) => Validators.required(v, 'परिसर'.tr)),
                 gap,
                 CommonTextField(
-                    label: 'पिनकोड',
-                    hint: '४१६००१',
+                    label: 'पिनकोड'.tr,
+                    hint: '४१६००१'.tr,
                     controller: pin,
                     keyboardType: TextInputType.number,
                     maxLength: 6,
@@ -134,7 +147,7 @@ class MavshiHomeScreen extends GetView<MavshiHomeController> {
                     validator: Validators.pincode),
                 SizedBox(height: Responsive.w(16)),
                 CommonButton(
-                  text: 'पुन्हा पाठवा',
+                  text: 'पुन्हा पाठवा'.tr,
                   icon: Icons.send_rounded,
                   onPressed: () {
                     if (!(form.currentState?.validate() ?? false)) return;
@@ -165,10 +178,10 @@ class MavshiHomeScreen extends GetView<MavshiHomeController> {
     String? label;
     if (o.status == OrderStatus.accepted) {
       next = OrderStatus.preparing;
-      label = 'तयारी सुरू करा';
+      label = 'तयारी सुरू करा'.tr;
     } else if (o.status == OrderStatus.preparing) {
       next = OrderStatus.ready;
-      label = 'तयार आहे';
+      label = 'तयार आहे'.tr;
     }
     if (next == null) return const [];
     final target = next;
@@ -196,7 +209,9 @@ class MavshiHomeScreen extends GetView<MavshiHomeController> {
                         .map((f) => Padding(
                               padding: EdgeInsets.only(right: Responsive.w(8)),
                               child: ChoiceChip(
-                                label: Text(f == null ? 'सर्व' : OrderStatus.label(f)),
+                                label: Text(f == null
+                                    ? 'सर्व'.tr
+                                    : OrderStatus.label(f)),
                                 selected: controller.orderFilter.value == f,
                                 selectedColor: AppColors.primaryGreen,
                                 labelStyle: AppTextStyles.caption.copyWith(
@@ -220,11 +235,14 @@ class MavshiHomeScreen extends GetView<MavshiHomeController> {
                     onRetry: controller.loadOrders);
               }
               if (controller.orders.isEmpty) {
-                return const EmptyView(emoji: '🧾', text: 'अजून ऑर्डर नाहीत');
+                return EmptyView(emoji: '🧾', text: 'अजून ऑर्डर नाहीत'.tr);
               }
               return Column(
                 children: controller.orders
-                    .map((o) => OrderCard(order: o, showCustomer: true, actions: _orderActions(o)))
+                    .map((o) => OrderCard(
+                        order: o,
+                        showCustomer: true,
+                        actions: _orderActions(o)))
                     .toList(),
               );
             }),
@@ -242,48 +260,68 @@ class MavshiHomeScreen extends GetView<MavshiHomeController> {
               children: [
                 Icon(Icons.circle,
                     size: Responsive.w(10),
-                    color: m.isVeg ? AppColors.primaryGreen : AppColors.heartRed),
+                    color:
+                        m.isVeg ? AppColors.primaryGreen : AppColors.heartRed),
                 SizedBox(width: Responsive.w(6)),
                 Expanded(child: Text(m.name, style: AppTextStyles.cardTitle)),
                 Switch(
                   value: m.available,
-                  activeColor: AppColors.primaryGreen,
+                  activeThumbColor: AppColors.primaryGreen,
                   onChanged: (v) => controller.toggleAvailable(m, v),
                 ),
               ],
             ),
-            if (m.description.isNotEmpty) Text(m.description, style: AppTextStyles.caption),
-            Text('${MealTypes.label(m.mealType)} • ${FoodTypes.label(m.foodType)}',
+            if (m.description.isNotEmpty)
+              Text(m.description, style: AppTextStyles.caption),
+            Text(
+                '${MealTypes.label(m.mealType)} • ${FoodTypes.label(m.foodType)}',
                 style: AppTextStyles.caption),
             SizedBox(height: Responsive.w(4)),
             Text(
-                '₹${m.price} / दिवस   ₹${m.weeklyPrice ?? m.price * 7} / आठवडा   ₹${m.monthlyPrice ?? m.price * 30} / महिना',
-                style: AppTextStyles.label.copyWith(color: AppColors.primaryOrange)),
+                '₹@daily / दिवस   ₹@weekly / आठवडा   ₹@monthly / महिना'
+                    .trParams({
+                  'daily': '${m.price}',
+                  'weekly': '${m.weeklyPrice ?? m.price * 7}',
+                  'monthly': '${m.monthlyPrice ?? m.price * 30}',
+                }),
+                style: AppTextStyles.label
+                    .copyWith(color: AppColors.primaryOrange)),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton.icon(
                   onPressed: () => MenuItemFormSheet.show(
                     initial: m,
-                    onSubmit: (body) => controller.saveMenuItem(body, editId: m.id),
+                    onSubmit: (body) =>
+                        controller.saveMenuItem(body, editId: m.id),
                   ),
-                  icon: const Icon(Icons.edit_rounded, size: 18, color: AppColors.primaryGreen),
-                  label: Text('बदला', style: AppTextStyles.link.copyWith(color: AppColors.primaryGreen)),
+                  icon: const Icon(Icons.edit_rounded,
+                      size: 18, color: AppColors.primaryGreen),
+                  label: Text('बदला'.tr,
+                      style: AppTextStyles.link
+                          .copyWith(color: AppColors.primaryGreen)),
                 ),
                 TextButton.icon(
                   onPressed: () async {
                     final ok = await Get.dialog<bool>(AlertDialog(
-                      title: const Text('आयटम काढायचा?'),
+                      title: Text('आयटम काढायचा?'.tr),
                       content: Text(m.name),
                       actions: [
-                        TextButton(onPressed: () => Get.back(result: false), child: const Text('नाही')),
-                        TextButton(onPressed: () => Get.back(result: true), child: const Text('होय')),
+                        TextButton(
+                            onPressed: () => Get.back(result: false),
+                            child: Text('नाही'.tr)),
+                        TextButton(
+                            onPressed: () => Get.back(result: true),
+                            child: Text('होय'.tr)),
                       ],
                     ));
                     if (ok == true) controller.deleteMenuItem(m);
                   },
-                  icon: const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.error),
-                  label: Text('काढा', style: AppTextStyles.link.copyWith(color: AppColors.error)),
+                  icon: const Icon(Icons.delete_outline_rounded,
+                      size: 18, color: AppColors.error),
+                  label: Text('काढा'.tr,
+                      style:
+                          AppTextStyles.link.copyWith(color: AppColors.error)),
                 ),
               ],
             ),
@@ -307,7 +345,8 @@ class MavshiHomeScreen extends GetView<MavshiHomeController> {
                     onRetry: controller.loadMenu);
               }
               if (controller.menu.isEmpty) {
-                return const EmptyView(text: 'मेनू रिकामा आहे. + दाबून आयटम जोडा.');
+                return EmptyView(
+                    text: 'मेनू रिकामा आहे. + दाबून आयटम जोडा.'.tr);
               }
               return Column(children: controller.menu.map(_menuTile).toList());
             }),
@@ -327,7 +366,9 @@ class MavshiHomeScreen extends GetView<MavshiHomeController> {
         decoration: const BoxDecoration(gradient: AppColors.bgGradient),
         child: SafeArea(
           child: Obx(() {
-            if (controller.statusLoading.value) return const Center(child: LoaderView());
+            if (controller.statusLoading.value) {
+              return const Center(child: LoaderView());
+            }
             if (controller.statusError.value != null) {
               return ListView(
                 padding: EdgeInsets.all(Responsive.w(16)),
@@ -348,13 +389,15 @@ class MavshiHomeScreen extends GetView<MavshiHomeController> {
       ),
       floatingActionButton: Obx(() {
         final active = controller.status.value?.isActive ?? false;
-        if (!active || controller.tab.value != 1) return const SizedBox.shrink();
+        if (!active || controller.tab.value != 1) {
+          return const SizedBox.shrink();
+        }
         return FloatingActionButton.extended(
           backgroundColor: AppColors.primaryOrange,
           onPressed: () => MenuItemFormSheet.show(
               onSubmit: (body) => controller.saveMenuItem(body)),
           icon: const Icon(Icons.add_rounded, color: Colors.white),
-          label: Text('आयटम जोडा', style: AppTextStyles.button),
+          label: Text('आयटम जोडा'.tr, style: AppTextStyles.button),
         );
       }),
       bottomNavigationBar: Obx(() {
@@ -363,17 +406,17 @@ class MavshiHomeScreen extends GetView<MavshiHomeController> {
         return NavigationBar(
           selectedIndex: controller.tab.value,
           backgroundColor: AppColors.white,
-          indicatorColor: AppColors.primaryGreen.withOpacity(0.15),
+          indicatorColor: AppColors.primaryGreen.withValues(alpha: 0.15),
           onDestinationSelected: (i) => controller.tab.value = i,
-          destinations: const [
+          destinations: [
             NavigationDestination(
-                icon: Icon(Icons.receipt_long_outlined),
-                selectedIcon: Icon(Icons.receipt_long_rounded),
-                label: 'ऑर्डर'),
+                icon: const Icon(Icons.receipt_long_outlined),
+                selectedIcon: const Icon(Icons.receipt_long_rounded),
+                label: 'ऑर्डर'.tr),
             NavigationDestination(
-                icon: Icon(Icons.restaurant_menu_outlined),
-                selectedIcon: Icon(Icons.restaurant_menu_rounded),
-                label: 'मेनू'),
+                icon: const Icon(Icons.restaurant_menu_outlined),
+                selectedIcon: const Icon(Icons.restaurant_menu_rounded),
+                label: 'मेनू'.tr),
           ],
         );
       }),

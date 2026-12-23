@@ -6,18 +6,18 @@ import '../app_colors.dart';
 class AppSnackbar {
   AppSnackbar._();
 
-  static void success(String message) =>
-      _show('यशस्वी', message, AppColors.primaryGreen, Icons.check_circle_rounded);
+  static void success(String message) => _show(
+      'यशस्वी'.tr, message, AppColors.primaryGreen, Icons.check_circle_rounded);
 
   static void error(String message, {int? code}) => _show(
-        'त्रुटी',
+        'त्रुटी'.tr,
         code == null ? message : '$message\nError code: $code',
         AppColors.error,
         Icons.error_rounded,
       );
 
   static void info(String message) =>
-      _show('सूचना', message, AppColors.primaryOrange, Icons.info_rounded);
+      _show('सूचना'.tr, message, AppColors.primaryOrange, Icons.info_rounded);
 
   static void _show(String title, String message, Color color, IconData icon) {
     Get.snackbar(

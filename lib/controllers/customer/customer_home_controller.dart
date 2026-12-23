@@ -9,7 +9,8 @@ import '../../repository/customer_repository.dart';
 class CustomerHomeController extends GetxController {
   final CustomerRepository _repo = Get.find<CustomerRepository>();
 
-  final pincodeController = TextEditingController(text: StorageService.user?.pincode ?? '');
+  final pincodeController =
+      TextEditingController(text: StorageService.user?.pincode ?? '');
   final RxList<MessModel> messes = <MessModel>[].obs;
   final RxBool isLoading = false.obs;
   final RxnString errorMessage = RxnString();

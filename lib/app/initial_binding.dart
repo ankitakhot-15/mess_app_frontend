@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import '../controllers/language_controller.dart';
 import '../core/network/api_service.dart';
 import '../core/network/network_info.dart';
 import '../core/services/payment_service.dart';
@@ -12,6 +13,7 @@ import '../repository/mavshi_repository.dart';
 class InitialBinding extends Bindings {
   @override
   void dependencies() {
+    Get.put<LanguageController>(LanguageController(), permanent: true);
     Get.put<NetworkInfo>(NetworkInfo(), permanent: true);
     Get.put<ApiService>(ApiService(Get.find<NetworkInfo>()), permanent: true);
 

@@ -35,7 +35,8 @@ class CustomerProfileController extends GetxController {
 
     final body = {
       'fullName': fullNameController.text.trim(),
-      if (emailController.text.trim().isNotEmpty) 'email': emailController.text.trim(),
+      if (emailController.text.trim().isNotEmpty)
+        'email': emailController.text.trim(),
       'address': addressController.text.trim(),
       'areaName': areaNameController.text.trim(),
       'pincode': pincodeController.text.trim(),
@@ -67,8 +68,11 @@ class CustomerProfileController extends GetxController {
   @override
   void onClose() {
     for (final c in [
-      fullNameController, emailController, addressController,
-      areaNameController, pincodeController,
+      fullNameController,
+      emailController,
+      addressController,
+      areaNameController,
+      pincodeController,
     ]) {
       c.dispose();
     }

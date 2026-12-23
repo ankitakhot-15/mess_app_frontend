@@ -9,6 +9,7 @@ import '../core/utils/validators.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/common_button.dart';
 import '../widgets/common_text_field.dart';
+import '../widgets/language_switcher.dart';
 
 class LoginScreen extends GetView<LoginController> {
   const LoginScreen({super.key});
@@ -33,15 +34,20 @@ class LoginScreen extends GetView<LoginController> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      const Align(
+                        alignment: Alignment.centerRight,
+                        child: LanguageSwitcher(),
+                      ),
                       Center(child: AppLogo(size: Responsive.w(190))),
                       SizedBox(height: Responsive.w(8)),
-                      Text('स्वागत आहे! 🙏', style: AppTextStyles.heading),
+                      Text('स्वागत आहे! 🙏'.tr, style: AppTextStyles.heading),
                       SizedBox(height: Responsive.w(4)),
-                      Text('तुमच्या खात्यात लॉगिन करा', style: AppTextStyles.bodyGrey),
+                      Text('तुमच्या खात्यात लॉगिन करा'.tr,
+                          style: AppTextStyles.bodyGrey),
                       SizedBox(height: Responsive.w(24)),
                       CommonTextField(
-                        label: 'मोबाईल नंबर',
-                        hint: '९८XXXXXXXX',
+                        label: 'मोबाईल नंबर'.tr,
+                        hint: '९८XXXXXXXX'.tr,
                         controller: controller.mobileController,
                         prefixIcon: Icons.phone_android_rounded,
                         keyboardType: TextInputType.phone,
@@ -50,7 +56,7 @@ class LoginScreen extends GetView<LoginController> {
                       ),
                       SizedBox(height: Responsive.w(16)),
                       CommonTextField(
-                        label: 'पासवर्ड',
+                        label: 'पासवर्ड'.tr,
                         hint: '••••••',
                         controller: controller.passwordController,
                         prefixIcon: Icons.lock_outline_rounded,
@@ -61,28 +67,32 @@ class LoginScreen extends GetView<LoginController> {
                       ),
                       SizedBox(height: Responsive.w(20)),
                       CommonButton(
-                        text: 'लॉगिन करा',
+                        text: 'लॉगिन करा'.tr,
                         icon: Icons.login_rounded,
                         onPressed: controller.login,
                       ),
                       SizedBox(height: Responsive.w(16)),
                       Row(children: [
-                        const Expanded(child: Divider(color: AppColors.lightGrey)),
+                        const Expanded(
+                            child: Divider(color: AppColors.lightGrey)),
                         Padding(
-                          padding: EdgeInsets.symmetric(horizontal: Responsive.w(12)),
-                          child: Text('किंवा', style: AppTextStyles.bodyGrey),
+                          padding: EdgeInsets.symmetric(
+                              horizontal: Responsive.w(12)),
+                          child:
+                              Text('किंवा'.tr, style: AppTextStyles.bodyGrey),
                         ),
-                        const Expanded(child: Divider(color: AppColors.lightGrey)),
+                        const Expanded(
+                            child: Divider(color: AppColors.lightGrey)),
                       ]),
                       SizedBox(height: Responsive.w(16)),
                       CommonButton(
-                        text: 'नवीन खाते उघडा',
+                        text: 'नवीन खाते उघडा'.tr,
                         isOutlined: true,
                         onPressed: () => Get.toNamed(AppRoutes.register),
                       ),
                       SizedBox(height: Responsive.w(20)),
                       Center(
-                        child: Text('घरच्या चवीसारखं... प्रेमाने! ❤️',
+                        child: Text('घरच्या चवीसारखं... प्रेमाने! ❤️'.tr,
                             style: AppTextStyles.tagline),
                       ),
                     ],

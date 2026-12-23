@@ -31,7 +31,9 @@ class CheckoutController extends GetxController {
   final notesController = TextEditingController();
 
   final Rx<PaymentMethod> payment = PaymentMethod.cod.obs;
-  final Rx<DateTime> startDate = DateTime.now().add(const Duration(days: 1)).obs;
+  final Rx<TimeOfDay> deliveryTime = TimeOfDay.now().obs;
+  final Rx<DateTime> startDate =
+      DateTime.now().add(const Duration(days: 1)).obs;
 
   final Rxn<OrderPreview> preview = Rxn<OrderPreview>();
   final RxBool previewLoading = false.obs;
@@ -48,6 +50,14 @@ class CheckoutController extends GetxController {
     addressController.text = u?.address ?? '';
     pincodeController.text = u?.pincode ?? '';
     areaNameController.text = u?.areaName ?? '';
+    final initialDeliveryAt =
+        DateTime.now().add(const Duration(hours: 24, minutes: 1));
+    startDate.value = DateTime(
+      initialDeliveryAt.year,
+      initialDeliveryAt.month,
+      initialDeliveryAt.day,
+    );
+    deliveryTime.value = TimeOfDay.fromDateTime(initialDeliveryAt);
 
     loadPreview();
     // price changes when the plan or the quantities change
@@ -58,6 +68,8 @@ class CheckoutController extends GetxController {
         mavshiId: cart.mess.value?.id ?? '',
         plan: cart.plan.value.value,
         startDate: DateHelper.api(startDate.value),
+        deliveryTime: '${deliveryTime.value.hour.toString().padLeft(2, '0')}:'
+            '${deliveryTime.value.minute.toString().padLeft(2, '0')}',
         items: {for (final e in cart.lines.entries) e.key: e.value.qty},
         address: addressController.text.trim(),
         pincode: pincodeController.text.trim(),
@@ -77,6 +89,16 @@ class CheckoutController extends GetxController {
       lastDate: now.add(const Duration(days: 60)),
     );
     if (picked != null) startDate.value = picked;
+  }
+
+  Future<void> pickDeliveryTime() async {
+    final ctx = Get.context;
+    if (ctx == null) return;
+    final picked = await showTimePicker(
+      context: ctx,
+      initialTime: deliveryTime.value,
+    );
+    if (picked != null) deliveryTime.value = picked;
   }
 
   Future<void> loadPreview() async {
@@ -107,7 +129,21 @@ class CheckoutController extends GetxController {
     if (cart.isEmpty) return;
     if (!(formKey.currentState?.validate() ?? false)) return;
 
-    AppLogger.i('Placing order (${payment.value.value}, ${cart.plan.value.value})', tag: 'ORDER');
+    final scheduledAt = DateTime(
+      startDate.value.year,
+      startDate.value.month,
+      startDate.value.day,
+      deliveryTime.value.hour,
+      deliveryTime.value.minute,
+    );
+    if (scheduledAt.isBefore(DateTime.now().add(const Duration(hours: 24)))) {
+      AppSnackbar.error('ऑर्डरची वेळ किमान २४ तास पुढची निवडा.'.tr);
+      return;
+    }
+
+    AppLogger.i(
+        'Placing order (${payment.value.value}, ${cart.plan.value.value})',
+        tag: 'ORDER');
     AppLoader.show();
     final res = await _repo.placeOrder(_request());
     AppLoader.hide();
@@ -121,8 +157,11 @@ class CheckoutController extends GetxController {
     if (payment.value == PaymentMethod.online && result.razorpay != null) {
       await _payOnline(result);
     } else {
-      await _finish(result.order, 'ऑर्डर यशस्वी! 🎉',
-          'तुमची ऑर्डर अ‍ॅडमिनकडे गेली आहे. स्वीकारल्यावर तुम्हाला सूचना मिळेल.');
+      await _finish(
+          result.order,
+          'ऑर्डर यशस्वी! 🎉'.tr,
+          'तुमची ऑर्डर अ‍ॅडमिनकडे गेली आहे. स्वीकारल्यावर तुम्हाला सूचना मिळेल.'
+              .tr);
     }
   }
 
@@ -139,12 +178,15 @@ class CheckoutController extends GetxController {
     if (!pay.success) {
       // order stays PAYMENT_PENDING; webhook confirms it if money was captured
       AppSnackbar.error(pay.message);
-      await _finish(result.order, 'पेमेंट पूर्ण झाले नाही',
-          'तुमची ऑर्डर "पेमेंट बाकी" स्थितीत आहे. पैसे कापले गेले असतील तर ती आपोआप कन्फर्म होईल.');
+      await _finish(
+          result.order,
+          'पेमेंट पूर्ण झाले नाही'.tr,
+          'तुमची ऑर्डर "पेमेंट बाकी" स्थितीत आहे. पैसे कापले गेले असतील तर ती आपोआप कन्फर्म होईल.'
+              .tr);
       return;
     }
 
-    AppLoader.show(message: 'पेमेंट तपासत आहोत...');
+    AppLoader.show(message: 'पेमेंट तपासत आहोत...'.tr);
     final verify = await _repo.verifyPayment(
       orderId: result.order.id,
       razorpayOrderId: pay.orderId ?? info.orderId,
@@ -154,12 +196,18 @@ class CheckoutController extends GetxController {
     AppLoader.hide();
 
     if (verify.isSuccess) {
-      await _finish(result.order, 'पेमेंट यशस्वी! 🎉',
-          'तुमची ऑर्डर अ‍ॅडमिनकडे गेली आहे. स्वीकारल्यावर तुम्हाला सूचना मिळेल.');
+      await _finish(
+          result.order,
+          'पेमेंट यशस्वी! 🎉'.tr,
+          'तुमची ऑर्डर अ‍ॅडमिनकडे गेली आहे. स्वीकारल्यावर तुम्हाला सूचना मिळेल.'
+              .tr);
     } else {
       AppSnackbar.error(verify.message, code: verify.code);
-      await _finish(result.order, 'पेमेंट तपासणी बाकी',
-          'पेमेंट मिळाल्यावर ऑर्डर आपोआप कन्फर्म होईल. "माझ्या ऑर्डर" मध्ये स्थिती पहा.');
+      await _finish(
+          result.order,
+          'पेमेंट तपासणी बाकी'.tr,
+          'पेमेंट मिळाल्यावर ऑर्डर आपोआप कन्फर्म होईल. "माझ्या ऑर्डर" मध्ये स्थिती पहा.'
+              .tr);
     }
   }
 
@@ -169,18 +217,21 @@ class CheckoutController extends GetxController {
     await Get.dialog(
       AlertDialog(
         backgroundColor: AppColors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Responsive.w(20))),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Responsive.w(20))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.check_circle_rounded,
                 color: AppColors.primaryGreen, size: Responsive.w(70)),
             SizedBox(height: Responsive.w(10)),
-            Text(title, textAlign: TextAlign.center, style: AppTextStyles.subHeading),
+            Text(title,
+                textAlign: TextAlign.center, style: AppTextStyles.subHeading),
             SizedBox(height: Responsive.w(8)),
-            Text(message, textAlign: TextAlign.center, style: AppTextStyles.bodyGrey),
+            Text(message,
+                textAlign: TextAlign.center, style: AppTextStyles.bodyGrey),
             SizedBox(height: Responsive.w(18)),
-            CommonButton(text: 'ठीक आहे', onPressed: () => Get.back()),
+            CommonButton(text: 'ठीक आहे'.tr, onPressed: () => Get.back()),
           ],
         ),
       ),

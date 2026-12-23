@@ -23,14 +23,22 @@ class DeliveryRepository {
   Future<ApiResponse<bool>> pickup(String id) =>
       _api.patch<bool>(ApiConstants.deliveryPickup(id), parser: (_) => true);
 
-  Future<ApiResponse<bool>> deliver(String id) =>
-      _api.patch<bool>(ApiConstants.deliveryDeliver(id), parser: (_) => true);
+  Future<ApiResponse<bool>> deliver(String id, {required String pin}) =>
+      _api.patch<bool>(
+        ApiConstants.deliveryDeliver(id),
+        body: {'pin': pin},
+        parser: (_) => true,
+      );
 
   /// level: NORMAL | MODERATE | HEAVY
-  Future<ApiResponse<bool>> traffic(String id, {required String level, String? note}) =>
+  Future<ApiResponse<bool>> traffic(String id,
+          {required String level, String? note}) =>
       _api.patch<bool>(
         ApiConstants.deliveryTraffic(id),
-        body: {'level': level, if (note != null && note.isNotEmpty) 'note': note},
+        body: {
+          'level': level,
+          if (note != null && note.isNotEmpty) 'note': note
+        },
         parser: (_) => true,
       );
 

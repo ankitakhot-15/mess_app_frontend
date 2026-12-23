@@ -11,6 +11,7 @@ import '../widgets/common_dropdown.dart';
 import '../widgets/common_text_field.dart';
 import '../widgets/menu_item_form_sheet.dart';
 import '../widgets/panel.dart';
+import '../widgets/language_switcher.dart';
 
 class RegisterScreen extends GetView<RegisterController> {
   const RegisterScreen({super.key});
@@ -18,22 +19,22 @@ class RegisterScreen extends GetView<RegisterController> {
   static String _roleLabel(UserRole r) {
     switch (r) {
       case UserRole.delivery:
-        return 'डिलिव्हरी बॉय';
+        return 'डिलिव्हरी बॉय'.tr;
       case UserRole.mavshi:
-        return 'मावशी (मेस)';
+        return 'मावशी (मेस)'.tr;
       default:
-        return 'ग्राहक';
+        return 'ग्राहक'.tr;
     }
   }
 
   static String _vehicleLabel(String v) {
     switch (v) {
       case 'SCOOTER':
-        return 'स्कूटर';
+        return 'स्कूटर'.tr;
       case 'CYCLE':
-        return 'सायकल';
+        return 'सायकल'.tr;
       default:
-        return 'बाईक';
+        return 'बाईक'.tr;
     }
   }
 
@@ -45,7 +46,9 @@ class RegisterScreen extends GetView<RegisterController> {
                   selected: controller.role.value == r,
                   selectedColor: AppColors.primaryGreen,
                   labelStyle: AppTextStyles.label.copyWith(
-                      color: controller.role.value == r ? Colors.white : AppColors.brown),
+                      color: controller.role.value == r
+                          ? Colors.white
+                          : AppColors.brown),
                   onSelected: (_) => controller.role.value = r,
                 ))
             .toList(),
@@ -62,7 +65,9 @@ class RegisterScreen extends GetView<RegisterController> {
             children: controller.areas
                 .map((a) => ActionChip(
                       label: Text(
-                          a.areaName.isEmpty ? a.pincode : '${a.areaName} (${a.pincode})',
+                          a.areaName.isEmpty
+                              ? a.pincode
+                              : '${a.areaName} (${a.pincode})',
                           style: AppTextStyles.caption),
                       onPressed: () => controller.pickArea(a),
                     ))
@@ -76,7 +81,7 @@ class RegisterScreen extends GetView<RegisterController> {
         children: [
           gap,
           Obx(() => CommonDropdown<String>(
-                label: 'वाहन प्रकार',
+                label: 'वाहन प्रकार'.tr,
                 value: controller.vehicleType.value,
                 items: const ['BIKE', 'SCOOTER', 'CYCLE'],
                 itemLabel: _vehicleLabel,
@@ -85,14 +90,14 @@ class RegisterScreen extends GetView<RegisterController> {
               )),
           gap,
           CommonTextField(
-            label: 'वाहन क्रमांक (ऐच्छिक)',
+            label: 'वाहन क्रमांक (ऐच्छिक)'.tr,
             hint: 'MH09AB1234',
             controller: controller.vehicleNumberController,
             prefixIcon: Icons.confirmation_number_outlined,
           ),
           gap,
           CommonTextField(
-            label: 'लायसन्स क्रमांक (ऐच्छिक)',
+            label: 'लायसन्स क्रमांक (ऐच्छिक)'.tr,
             hint: 'MH0920200001234',
             controller: controller.licenseNumberController,
             prefixIcon: Icons.badge_outlined,
@@ -105,24 +110,26 @@ class RegisterScreen extends GetView<RegisterController> {
         children: [
           gap,
           CommonTextField(
-            label: 'मेसचे नाव',
-            hint: 'उदा. सुनीता मेस',
+            label: 'मेसचे नाव'.tr,
+            hint: 'उदा. सुनीता मेस'.tr,
             controller: controller.messNameController,
             prefixIcon: Icons.storefront_rounded,
-            validator: (v) => Validators.required(v, 'मेसचे नाव'),
+            validator: (v) => Validators.required(v, 'मेसचे नाव'.tr),
           ),
           gap,
           CommonTextField(
-            label: 'स्वयंपाकाचा अनुभव (वर्षे)',
-            hint: '८',
+            label: 'स्वयंपाकाचा अनुभव (वर्षे)'.tr,
+            hint: '८'.tr,
             controller: controller.experienceController,
             prefixIcon: Icons.timer_outlined,
             keyboardType: TextInputType.number,
             maxLength: 2,
             validator: (v) {
-              final r = Validators.required(v, 'अनुभव');
+              final r = Validators.required(v, 'अनुभव'.tr);
               if (r != null) return r;
-              return int.tryParse(v!.trim()) == null ? 'योग्य संख्या टाका' : null;
+              return int.tryParse(v!.trim()) == null
+                  ? 'योग्य संख्या टाका'.tr
+                  : null;
             },
           ),
           gap,
@@ -131,21 +138,21 @@ class RegisterScreen extends GetView<RegisterController> {
             children: [
               Expanded(
                 child: CommonTextField(
-                  label: 'मेस सुरू (महिना)',
-                  hint: '६',
+                  label: 'मेस सुरू (महिना)'.tr,
+                  hint: '६'.tr,
                   controller: controller.startMonthController,
                   keyboardType: TextInputType.number,
                   maxLength: 2,
                   validator: (v) {
                     final n = int.tryParse((v ?? '').trim());
-                    return (n == null || n < 1 || n > 12) ? '१ ते १२' : null;
+                    return (n == null || n < 1 || n > 12) ? '१ ते १२'.tr : null;
                   },
                 ),
               ),
               SizedBox(width: Responsive.w(12)),
               Expanded(
                 child: CommonTextField(
-                  label: 'मेस सुरू (वर्ष)',
+                  label: 'मेस सुरू (वर्ष)'.tr,
                   hint: '2019',
                   controller: controller.startYearController,
                   keyboardType: TextInputType.number,
@@ -153,7 +160,7 @@ class RegisterScreen extends GetView<RegisterController> {
                   validator: (v) {
                     final n = int.tryParse((v ?? '').trim());
                     return (n == null || n < 1950 || n > DateTime.now().year)
-                        ? 'योग्य वर्ष टाका'
+                        ? 'योग्य वर्ष टाका'.tr
                         : null;
                   },
                 ),
@@ -164,20 +171,22 @@ class RegisterScreen extends GetView<RegisterController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('मेनू आणि किंमत', style: AppTextStyles.label),
+              Text('मेनू आणि किंमत'.tr, style: AppTextStyles.label),
               TextButton.icon(
                 onPressed: () => MenuItemFormSheet.show(onSubmit: (body) {
                   controller.addPricing(body);
                   return true;
                 }),
-                icon: const Icon(Icons.add_rounded, color: AppColors.primaryOrange),
-                label: Text('आयटम जोडा', style: AppTextStyles.link),
+                icon: const Icon(Icons.add_rounded,
+                    color: AppColors.primaryOrange),
+                label: Text('आयटम जोडा'.tr, style: AppTextStyles.link),
               ),
             ],
           ),
           Obx(() {
             if (controller.pricing.isEmpty) {
-              return Text('किमान एक आयटम जोडा.', style: AppTextStyles.bodyGrey);
+              return Text('किमान एक आयटम जोडा.'.tr,
+                  style: AppTextStyles.bodyGrey);
             }
             return Column(
               children: [
@@ -185,7 +194,8 @@ class RegisterScreen extends GetView<RegisterController> {
                   Panel(
                     margin: EdgeInsets.only(bottom: Responsive.w(8)),
                     padding: EdgeInsets.symmetric(
-                        horizontal: Responsive.w(12), vertical: Responsive.w(8)),
+                        horizontal: Responsive.w(12),
+                        vertical: Responsive.w(8)),
                     child: Row(
                       children: [
                         Expanded(
@@ -240,23 +250,29 @@ class RegisterScreen extends GetView<RegisterController> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('नवीन खाते उघडा', style: AppTextStyles.heading),
+                      const Align(
+                        alignment: Alignment.centerRight,
+                        child: LanguageSwitcher(),
+                      ),
+                      Text('नवीन खाते उघडा'.tr, style: AppTextStyles.heading),
                       SizedBox(height: Responsive.w(4)),
-                      Text('तुम्ही कोण आहात?', style: AppTextStyles.bodyGrey),
+                      Text('तुम्ही कोण आहात?'.tr,
+                          style: AppTextStyles.bodyGrey),
                       SizedBox(height: Responsive.w(10)),
                       _roleSelector(),
                       SizedBox(height: Responsive.w(18)),
                       CommonTextField(
-                        label: 'पूर्ण नाव',
-                        hint: 'उदा. राहुल पाटील',
+                        label: 'पूर्ण नाव'.tr,
+                        hint: 'उदा. राहुल पाटील'.tr,
                         controller: controller.fullNameController,
                         prefixIcon: Icons.person_outline_rounded,
-                        validator: (v) => Validators.minLength(v, 'पूर्ण नाव', 2),
+                        validator: (v) =>
+                            Validators.minLength(v, 'पूर्ण नाव'.tr, 2),
                       ),
                       gap,
                       CommonTextField(
-                        label: 'मोबाईल नंबर',
-                        hint: '९८XXXXXXXX',
+                        label: 'मोबाईल नंबर'.tr,
+                        hint: '९८XXXXXXXX'.tr,
                         controller: controller.mobileController,
                         prefixIcon: Icons.phone_android_rounded,
                         keyboardType: TextInputType.phone,
@@ -266,9 +282,10 @@ class RegisterScreen extends GetView<RegisterController> {
                       gap,
                       Obx(() => controller.role.value == UserRole.customer
                           ? Padding(
-                              padding: EdgeInsets.only(bottom: Responsive.w(14)),
+                              padding:
+                                  EdgeInsets.only(bottom: Responsive.w(14)),
                               child: CommonTextField(
-                                label: 'ईमेल (ऐच्छिक)',
+                                label: 'ईमेल (ऐच्छिक)'.tr,
                                 hint: 'name@example.com',
                                 controller: controller.emailController,
                                 prefixIcon: Icons.email_outlined,
@@ -278,26 +295,26 @@ class RegisterScreen extends GetView<RegisterController> {
                             )
                           : const SizedBox.shrink()),
                       CommonTextField(
-                        label: 'पत्ता',
-                        hint: 'घर नं., गल्ली, परिसर',
+                        label: 'पत्ता'.tr,
+                        hint: 'घर नं., गल्ली, परिसर'.tr,
                         controller: controller.addressController,
                         prefixIcon: Icons.home_outlined,
                         keyboardType: TextInputType.streetAddress,
                         maxLines: 2,
-                        validator: (v) => Validators.required(v, 'पत्ता'),
+                        validator: (v) => Validators.required(v, 'पत्ता'.tr),
                       ),
                       gap,
                       CommonTextField(
-                        label: 'परिसर / एरिया',
-                        hint: 'उदा. राजारामपुरी',
+                        label: 'परिसर / एरिया'.tr,
+                        hint: 'उदा. राजारामपुरी'.tr,
                         controller: controller.areaNameController,
                         prefixIcon: Icons.map_outlined,
-                        validator: (v) => Validators.required(v, 'परिसर'),
+                        validator: (v) => Validators.required(v, 'परिसर'.tr),
                       ),
                       gap,
                       CommonTextField(
-                        label: 'पिनकोड',
-                        hint: '४१६००१',
+                        label: 'पिनकोड'.tr,
+                        hint: '४१६००१'.tr,
                         controller: controller.pincodeController,
                         prefixIcon: Icons.pin_drop_outlined,
                         keyboardType: TextInputType.number,
@@ -317,8 +334,8 @@ class RegisterScreen extends GetView<RegisterController> {
                       }),
                       gap,
                       CommonTextField(
-                        label: 'पासवर्ड',
-                        hint: '८ ते ६४ अक्षरे',
+                        label: 'पासवर्ड'.tr,
+                        hint: '८ ते ६४ अक्षरे'.tr,
                         controller: controller.passwordController,
                         prefixIcon: Icons.lock_outline_rounded,
                         isPassword: true,
@@ -328,7 +345,7 @@ class RegisterScreen extends GetView<RegisterController> {
                       ),
                       SizedBox(height: Responsive.w(22)),
                       CommonButton(
-                        text: 'खाते उघडा',
+                        text: 'खाते उघडा'.tr,
                         icon: Icons.person_add_alt_1_rounded,
                         onPressed: controller.register,
                       ),
@@ -336,7 +353,8 @@ class RegisterScreen extends GetView<RegisterController> {
                       Center(
                         child: TextButton(
                           onPressed: () => Get.back(),
-                          child: Text('आधीच खाते आहे? लॉगिन करा', style: AppTextStyles.link),
+                          child: Text('आधीच खाते आहे? लॉगिन करा'.tr,
+                              style: AppTextStyles.link),
                         ),
                       ),
                       SizedBox(height: Responsive.w(12)),

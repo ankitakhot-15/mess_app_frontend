@@ -16,6 +16,7 @@ import '../../widgets/app_loader.dart';
 import '../../widgets/order_card.dart';
 import '../../widgets/panel.dart';
 import '../../widgets/state_views.dart';
+import '../../widgets/language_switcher.dart';
 
 /// DELIVERY BOY dashboard – assigned orders + duty switch.
 class DeliveryHomeScreen extends GetView<DeliveryHomeController> {
@@ -41,17 +42,17 @@ class DeliveryHomeScreen extends GetView<DeliveryHomeController> {
                 children: [
                   Text(
                       controller.isAvailable.value
-                          ? 'तुम्ही ड्युटीवर आहात'
-                          : 'तुम्ही ड्युटी बंद केली आहे',
+                          ? 'तुम्ही ड्युटीवर आहात'.tr
+                          : 'तुम्ही ड्युटी बंद केली आहे'.tr,
                       style: AppTextStyles.cardTitle),
-                  Text('ऑर्डर मिळण्यासाठी ड्युटी चालू ठेवा',
+                  Text('ऑर्डर मिळण्यासाठी ड्युटी चालू ठेवा'.tr,
                       style: AppTextStyles.caption),
                 ],
               ),
             ),
             Switch(
               value: controller.isAvailable.value,
-              activeColor: AppColors.primaryGreen,
+              activeThumbColor: AppColors.primaryGreen,
               onChanged: controller.toggleAvailability,
             ),
           ],
@@ -74,9 +75,9 @@ class DeliveryHomeScreen extends GetView<DeliveryHomeController> {
 
   Widget _typeTabs() => Obx(() => Row(
         children: [
-          for (final t in const [
-            ('active', 'सध्याच्या'),
-            ('history', 'पूर्ण झालेल्या')
+          for (final t in [
+            ('active', 'सध्याच्या'.tr),
+            ('history', 'पूर्ण झालेल्या'.tr)
           ])
             Expanded(
               child: Padding(
@@ -110,13 +111,13 @@ class DeliveryHomeScreen extends GetView<DeliveryHomeController> {
       ));
 
   Future<void> _trafficDialog(OrderModel o) async {
-    const levels = [
-      ('NORMAL', 'सामान्य'),
-      ('MODERATE', 'मध्यम ट्रॅफिक (+१० मिनिटे)'),
-      ('HEAVY', 'जास्त ट्रॅफिक (+२० मिनिटे)'),
+    final levels = [
+      ('NORMAL', 'सामान्य'.tr),
+      ('MODERATE', 'मध्यम ट्रॅफिक (+१० मिनिटे)'.tr),
+      ('HEAVY', 'जास्त ट्रॅफिक (+२० मिनिटे)'.tr),
     ];
     final level = await Get.dialog<String>(SimpleDialog(
-      title: Text('ट्रॅफिक कसे आहे?', style: AppTextStyles.subHeading),
+      title: Text('ट्रॅफिक कसे आहे?'.tr, style: AppTextStyles.subHeading),
       children: levels
           .map((l) => SimpleDialogOption(
                 onPressed: () => Get.back(result: l.$1),
@@ -126,9 +127,9 @@ class DeliveryHomeScreen extends GetView<DeliveryHomeController> {
     ));
     if (level == null) return;
     final note = await AppDialogs.prompt(
-        title: 'टीप (ऐच्छिक)',
-        hint: 'उदा. रंकाळ्याजवळ जाम',
-        confirmText: 'पाठवा');
+        title: 'टीप (ऐच्छिक)'.tr,
+        hint: 'उदा. रंकाळ्याजवळ जाम'.tr,
+        confirmText: 'पाठवा'.tr);
     if (note == null) return;
     controller.reportTraffic(o, level, note);
   }
@@ -139,7 +140,7 @@ class DeliveryHomeScreen extends GetView<DeliveryHomeController> {
     if (_pickupStatuses.contains(o.status)) {
       return [
         CommonButton(
-          text: 'ऑर्डर उचलली – निघालो',
+          text: 'ऑर्डर उचलली – निघालो'.tr,
           icon: Icons.local_shipping_rounded,
           onPressed: () async {
             final locationOn = await LocationHelper.ensureLocationOn();
@@ -154,19 +155,21 @@ class DeliveryHomeScreen extends GetView<DeliveryHomeController> {
         if (o.isCod)
           Padding(
             padding: EdgeInsets.only(bottom: Responsive.w(8)),
-            child: Text('💵 ग्राहकाकडून ₹${o.total} घ्या (COD)',
+            child: Text(
+                'ग्राहकाकडून ₹@total घ्या (COD)'
+                    .trParams({'total': '${o.total}'}),
                 style: AppTextStyles.label
                     .copyWith(color: AppColors.primaryOrange)),
           ),
         CommonButton(
-          text: 'ट्रॅफिक कळवा',
+          text: 'ट्रॅफिक कळवा'.tr,
           icon: Icons.traffic_rounded,
           isOutlined: true,
           onPressed: () => _trafficDialog(o),
         ),
         SizedBox(height: Responsive.w(8)),
         CommonButton(
-          text: 'डिलिव्हर झाले',
+          text: 'डिलिव्हर झाले'.tr,
           icon: Icons.check_circle_rounded,
           onPressed: () => controller.deliver(o),
         ),
@@ -184,21 +187,22 @@ class DeliveryHomeScreen extends GetView<DeliveryHomeController> {
         backgroundColor: AppColors.primaryGreen,
         title: Text(
             controller.userName.isEmpty
-                ? 'डिलिव्हरी'
-                : 'नमस्कार, ${controller.userName}',
+                ? 'डिलिव्हरी'.tr
+                : 'नमस्कार, @name'.trParams({'name': controller.userName}),
             style: AppTextStyles.subHeading.copyWith(color: Colors.white)),
         actions: [
           IconButton(
-            tooltip: 'सूचना',
+            tooltip: 'सूचना'.tr,
             onPressed: () => Get.toNamed(AppRoutes.notifications),
             icon: const Icon(Icons.notifications_none_rounded,
                 color: Colors.white),
           ),
           IconButton(
-            tooltip: 'लॉगआउट',
+            tooltip: 'लॉगआउट'.tr,
             onPressed: controller.logout,
             icon: const Icon(Icons.logout_rounded, color: Colors.white),
           ),
+          const LanguageSwitcher(color: Colors.white),
         ],
       ),
       body: Container(
@@ -232,8 +236,8 @@ class DeliveryHomeScreen extends GetView<DeliveryHomeController> {
                         return EmptyView(
                             emoji: '🛵',
                             text: controller.type.value == 'active'
-                                ? 'सध्या तुम्हाला कोणतीही ऑर्डर दिलेली नाही'
-                                : 'अजून कोणतीही डिलिव्हरी पूर्ण नाही');
+                                ? 'सध्या तुम्हाला कोणतीही ऑर्डर दिलेली नाही'.tr
+                                : 'अजून कोणतीही डिलिव्हरी पूर्ण नाही'.tr);
                       }
                       return Column(
                         children: controller.orders

@@ -59,15 +59,17 @@ class OrderDetailController extends GetxController {
     _syncTimer();
   }
 
-  /// Auto refresh every 30 s while the order is moving.
+  /// Refresh while awaiting acceptance so the generated PIN appears promptly.
   void _syncTimer() {
     final s = order.value?.status;
-    final live = s == OrderStatus.accepted ||
+    final live = s == OrderStatus.placed ||
+        s == OrderStatus.accepted ||
         s == OrderStatus.preparing ||
         s == OrderStatus.ready ||
         s == OrderStatus.outForDelivery;
     if (live && _timer == null) {
-      _timer = Timer.periodic(const Duration(seconds: 30), (_) => load(silent: true));
+      _timer = Timer.periodic(
+          const Duration(seconds: 30), (_) => load(silent: true));
     } else if (!live) {
       _timer?.cancel();
       _timer = null;
@@ -76,12 +78,14 @@ class OrderDetailController extends GetxController {
 
   Future<void> cancel() async {
     final ok = await AppDialogs.confirm(
-      title: 'ऑर्डर रद्द करायची?',
-      message: 'पेमेंट झाले असेल तर पैसे आपोआप परत केले जातील.',
+      title: 'ऑर्डर रद्द करायची?'.tr,
+      message: 'पेमेंट झाले असेल तर पैसे आपोआप परत केले जातील.'.tr,
     );
     if (!ok) return;
     final reason = await AppDialogs.prompt(
-        title: 'कारण (ऐच्छिक)', hint: 'उदा. चुकून ऑर्डर केली', confirmText: 'रद्द करा');
+        title: 'कारण (ऐच्छिक)'.tr,
+        hint: 'उदा. चुकून ऑर्डर केली'.tr,
+        confirmText: 'रद्द करा'.tr);
     if (reason == null) return;
 
     AppLoader.show();

@@ -26,19 +26,22 @@ class MavshiRepository {
       );
 
   /// A REJECTED mavshi who saves is re-submitted for review.
-  Future<ApiResponse<bool>> updateProfile(Map<String, dynamic> body) =>
-      _api.put<bool>(ApiConstants.mavshiProfile, body: body, parser: (_) => true);
+  Future<ApiResponse<bool>> updateProfile(Map<String, dynamic> body) => _api
+      .put<bool>(ApiConstants.mavshiProfile, body: body, parser: (_) => true);
 
   Future<ApiResponse<List<MenuItem>>> menu() => _api.get<List<MenuItem>>(
         ApiConstants.mavshiMenu,
-        parser: (d) => _listOf(d, ['menu', 'items']).map(MenuItem.fromJson).toList(),
+        parser: (d) =>
+            _listOf(d, ['menu', 'items']).map(MenuItem.fromJson).toList(),
       );
 
   Future<ApiResponse<bool>> addMenuItem(Map<String, dynamic> body) =>
       _api.post<bool>(ApiConstants.mavshiMenu, body: body, parser: (_) => true);
 
-  Future<ApiResponse<bool>> updateMenuItem(String id, Map<String, dynamic> body) =>
-      _api.put<bool>(ApiConstants.mavshiMenuItem(id), body: body, parser: (_) => true);
+  Future<ApiResponse<bool>> updateMenuItem(
+          String id, Map<String, dynamic> body) =>
+      _api.put<bool>(ApiConstants.mavshiMenuItem(id),
+          body: body, parser: (_) => true);
 
   Future<ApiResponse<bool>> deleteMenuItem(String id) =>
       _api.delete<bool>(ApiConstants.mavshiMenuItem(id), parser: (_) => true);
@@ -47,11 +50,13 @@ class MavshiRepository {
       _api.get<List<OrderModel>>(
         ApiConstants.mavshiOrders,
         query: {'status': status},
-        parser: (d) => _listOf(d, ['orders', 'items']).map(OrderModel.fromJson).toList(),
+        parser: (d) =>
+            _listOf(d, ['orders', 'items']).map(OrderModel.fromJson).toList(),
       );
 
   /// status: PREPARING | READY
-  Future<ApiResponse<bool>> updateOrderStatus(String id, String status) => _api.patch<bool>(
+  Future<ApiResponse<bool>> updateOrderStatus(String id, String status) =>
+      _api.patch<bool>(
         ApiConstants.mavshiOrderStatus(id),
         body: {'status': status},
         parser: (_) => true,

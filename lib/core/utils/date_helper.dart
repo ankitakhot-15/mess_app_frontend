@@ -1,13 +1,31 @@
+import 'package:get/get.dart';
+
 class DateHelper {
   DateHelper._();
 
-  static const _weekdays = [
-    'सोमवार', 'मंगळवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार', 'रविवार'
-  ];
-  static const _months = [
-    'जानेवारी', 'फेब्रुवारी', 'मार्च', 'एप्रिल', 'मे', 'जून',
-    'जुलै', 'ऑगस्ट', 'सप्टेंबर', 'ऑक्टोबर', 'नोव्हेंबर', 'डिसेंबर'
-  ];
+  static List<String> get _weekdays => [
+        'सोमवार'.tr,
+        'मंगळवार'.tr,
+        'बुधवार'.tr,
+        'गुरुवार'.tr,
+        'शुक्रवार'.tr,
+        'शनिवार'.tr,
+        'रविवार'.tr
+      ];
+  static List<String> get _months => [
+        'जानेवारी'.tr,
+        'फेब्रुवारी'.tr,
+        'मार्च'.tr,
+        'एप्रिल'.tr,
+        'मे'.tr,
+        'जून'.tr,
+        'जुलै'.tr,
+        'ऑगस्ट'.tr,
+        'सप्टेंबर'.tr,
+        'ऑक्टोबर'.tr,
+        'नोव्हेंबर'.tr,
+        'डिसेंबर'.tr
+      ];
 
   static String label(DateTime d) =>
       '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import '../core/app_text_styles.dart';
@@ -8,7 +9,11 @@ class CartBar extends StatelessWidget {
   final num total;
   final VoidCallback onTap;
 
-  const CartBar({super.key, required this.count, required this.total, required this.onTap});
+  const CartBar(
+      {super.key,
+      required this.count,
+      required this.total,
+      required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +29,7 @@ class CartBar extends StatelessWidget {
             borderRadius: BorderRadius.circular(Responsive.w(16)),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primaryGreen.withOpacity(0.35),
+                color: AppColors.primaryGreen.withValues(alpha: 0.35),
                 blurRadius: 14,
                 offset: const Offset(0, 6),
               ),
@@ -35,9 +40,10 @@ class CartBar extends StatelessWidget {
               const Icon(Icons.shopping_bag_rounded, color: AppColors.white),
               SizedBox(width: Responsive.w(10)),
               Expanded(
-                child: Text('$count आयटम  |  ₹$total', style: AppTextStyles.button),
+                child: Text('$count आयटम  |  ₹$total',
+                    style: AppTextStyles.button),
               ),
-              Text('चेकआउट', style: AppTextStyles.button),
+              Text('चेकआउट'.tr, style: AppTextStyles.button),
               const Icon(Icons.chevron_right_rounded, color: AppColors.white),
             ],
           ),

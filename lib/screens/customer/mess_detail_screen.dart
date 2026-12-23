@@ -27,11 +27,18 @@ class MessDetailScreen extends GetView<MessDetailController> {
             children: [
               Text(m.messName, style: AppTextStyles.subHeading),
               if (m.ownerName.isNotEmpty)
-                Text('मावशी: ${m.ownerName}', style: AppTextStyles.bodyGrey),
-              Text([m.address, m.areaName, m.pincode].where((s) => s.isNotEmpty).join(', '),
+                Text('मावशी: @name'.trParams({'name': m.ownerName}),
+                    style: AppTextStyles.bodyGrey),
+              Text(
+                  [m.address, m.areaName, m.pincode]
+                      .where((s) => s.isNotEmpty)
+                      .join(', '),
                   style: AppTextStyles.caption),
               if (m.experienceYears > 0)
-                Text('${m.experienceYears} वर्षांचा अनुभव', style: AppTextStyles.caption),
+                Text(
+                    '@years वर्षांचा अनुभव'
+                        .trParams({'years': '${m.experienceYears}'}),
+                    style: AppTextStyles.caption),
             ],
           ),
         );
@@ -42,7 +49,8 @@ class MessDetailScreen extends GetView<MessDetailController> {
           final selected = cart.plan.value == p;
           return Expanded(
             child: Padding(
-              padding: EdgeInsets.only(right: p == OrderPlan.month ? 0 : Responsive.w(8)),
+              padding: EdgeInsets.only(
+                  right: p == OrderPlan.month ? 0 : Responsive.w(8)),
               child: GestureDetector(
                 onTap: () => cart.plan.value = p,
                 child: AnimatedContainer(
@@ -53,16 +61,21 @@ class MessDetailScreen extends GetView<MessDetailController> {
                     color: selected ? AppColors.primaryGreen : AppColors.white,
                     borderRadius: BorderRadius.circular(Responsive.w(14)),
                     border: Border.all(
-                        color: selected ? AppColors.primaryGreen : AppColors.lightGrey),
+                        color: selected
+                            ? AppColors.primaryGreen
+                            : AppColors.lightGrey),
                   ),
                   child: Column(
                     children: [
                       Text(p.label,
                           style: AppTextStyles.cardTitle.copyWith(
-                              color: selected ? AppColors.white : AppColors.brown)),
-                      Text('${p.days} दिवस',
+                              color: selected
+                                  ? AppColors.white
+                                  : AppColors.brown)),
+                      Text('${p.days} ${'दिवस'.tr}',
                           style: AppTextStyles.caption.copyWith(
-                              color: selected ? AppColors.cream : AppColors.grey)),
+                              color:
+                                  selected ? AppColors.cream : AppColors.grey)),
                     ],
                   ),
                 ),
@@ -103,14 +116,16 @@ class MessDetailScreen extends GetView<MessDetailController> {
               children: [
                 _header(),
                 SizedBox(height: Responsive.w(16)),
-                Text('प्लॅन निवडा', style: AppTextStyles.subHeading),
+                Text('प्लॅन निवडा'.tr, style: AppTextStyles.subHeading),
                 SizedBox(height: Responsive.w(8)),
                 _planSelector(),
                 SizedBox(height: Responsive.w(6)),
-                Text('मेनूच्या किंमतीत डिलिव्हरी चार्ज समाविष्ट नाही. तो चेकआउटला वेगळा दिसेल.',
+                Text(
+                    'मेनूच्या किंमतीत डिलिव्हरी चार्ज समाविष्ट नाही. तो चेकआउटला वेगळा दिसेल.'
+                        .tr,
                     style: AppTextStyles.caption),
                 SizedBox(height: Responsive.w(16)),
-                Text('मेनू', style: AppTextStyles.subHeading),
+                Text('मेनू'.tr, style: AppTextStyles.subHeading),
                 SizedBox(height: Responsive.w(10)),
                 Obx(() {
                   if (controller.isLoading.value) return const LoaderView();
@@ -121,12 +136,13 @@ class MessDetailScreen extends GetView<MessDetailController> {
                         onRetry: controller.load);
                   }
                   if (controller.items.isEmpty) {
-                    return const EmptyView(text: 'मेनू अजून उपलब्ध नाही');
+                    return EmptyView(text: 'मेनू अजून उपलब्ध नाही'.tr);
                   }
                   return Column(
                     children: controller.items
                         .map((i) => Padding(
-                              padding: EdgeInsets.only(bottom: Responsive.w(12)),
+                              padding:
+                                  EdgeInsets.only(bottom: Responsive.w(12)),
                               child: MenuCard(
                                 item: i,
                                 plan: cart.plan.value,

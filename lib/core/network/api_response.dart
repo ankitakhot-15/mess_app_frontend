@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+
 enum ApiStatus { success, error }
 
 /// Every API call returns this – the UI only checks [isSuccess].
@@ -20,9 +22,13 @@ class ApiResponse<T> {
   });
 
   factory ApiResponse.success(T data,
-          {String message = 'यशस्वी', int? code, Map<String, dynamic> meta = const {}}) =>
+          {String? message, int? code, Map<String, dynamic> meta = const {}}) =>
       ApiResponse._(
-          status: ApiStatus.success, data: data, message: message, code: code, meta: meta);
+          status: ApiStatus.success,
+          data: data,
+          message: message ?? 'यशस्वी'.tr,
+          code: code,
+          meta: meta);
 
   factory ApiResponse.error(String message, {int? code}) =>
       ApiResponse._(status: ApiStatus.error, message: message, code: code);

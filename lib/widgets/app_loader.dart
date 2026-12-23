@@ -10,7 +10,7 @@ class AppLoader {
 
   static bool _isShowing = false;
 
-  static void show({String message = 'कृपया थांबा...'}) {
+  static void show({String? message}) {
     if (_isShowing) return;
     _isShowing = true;
     Get.dialog(
@@ -31,7 +31,8 @@ class AppLoader {
                   const CircularProgressIndicator(
                       color: AppColors.primaryOrange),
                   const SizedBox(height: 14),
-                  Text(message, style: AppTextStyles.body),
+                  Text(message ?? 'कृपया थांबा...'.tr,
+                      style: AppTextStyles.body),
                 ],
               ),
             ),

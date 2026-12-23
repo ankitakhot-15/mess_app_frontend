@@ -4,7 +4,8 @@ class TimelineEntry {
   final String status;
   final String time;
   final String note;
-  const TimelineEntry({required this.status, required this.time, required this.note});
+  const TimelineEntry(
+      {required this.status, required this.time, required this.note});
 
   factory TimelineEntry.fromJson(Map<String, dynamic> j) => TimelineEntry(
         status: J.str(j['status']),
@@ -36,7 +37,8 @@ class TrackingModel {
       message: J.firstStr(j, ['etaMessage', 'message', 'eta']),
       deliveryBoyName: J.firstStr(boy, ['fullName', 'name']),
       deliveryBoyMobile: J.firstStr(boy, ['mobile']),
-      areaName: J.firstStr(j, ['areaName', 'currentArea'], J.firstStr(loc, ['areaName'])),
+      areaName: J.firstStr(
+          j, ['areaName', 'currentArea'], J.firstStr(loc, ['areaName'])),
       timeline: J.list(j['timeline']).map(TimelineEntry.fromJson).toList(),
     );
   }

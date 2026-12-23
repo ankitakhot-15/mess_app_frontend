@@ -19,7 +19,8 @@ class RoleMiddleware extends GetMiddleware {
     }
     final current = AuthService.currentRole;
     if (current != role) {
-      return RouteSettings(name: AuthService.homeRouteFor(current) ?? AppRoutes.login);
+      return RouteSettings(
+          name: AuthService.homeRouteFor(current) ?? AppRoutes.login);
     }
     return null;
   }
@@ -28,6 +29,7 @@ class RoleMiddleware extends GetMiddleware {
 /// Any logged-in user (any role).
 class AuthMiddleware extends GetMiddleware {
   @override
-  RouteSettings? redirect(String? route) =>
-      StorageService.isLoggedIn ? null : const RouteSettings(name: AppRoutes.login);
+  RouteSettings? redirect(String? route) => StorageService.isLoggedIn
+      ? null
+      : const RouteSettings(name: AppRoutes.login);
 }

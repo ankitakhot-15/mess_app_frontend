@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../core/app_colors.dart';
 import '../core/app_text_styles.dart';
 import 'panel.dart';
@@ -61,9 +62,11 @@ class _LiveLocationCardState extends State<LiveLocationCard> {
   String _ago(DateTime? t) {
     if (t == null) return '';
     final s = DateTime.now().difference(t.toLocal()).inSeconds;
-    if (s < 60) return 'आत्ताच अपडेट';
-    if (s < 3600) return '${s ~/ 60} मिनिटांपूर्वी';
-    return '${s ~/ 3600} तासांपूर्वी';
+    if (s < 60) return 'आत्ताच अपडेट'.tr;
+    if (s < 3600) {
+      return '@count मिनिटांपूर्वी'.trParams({'count': '${s ~/ 60}'});
+    }
+    return '@count तासांपूर्वी'.trParams({'count': '${s ~/ 3600}'});
   }
 
   @override
@@ -83,7 +86,8 @@ class _LiveLocationCardState extends State<LiveLocationCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('डिलिव्हरी बॉयचे सध्याचे लोकेशन', style: AppTextStyles.caption),
+                Text('डिलिव्हरी बॉयचे सध्याचे लोकेशन',
+                    style: AppTextStyles.caption),
                 const SizedBox(height: 2),
                 if (_loading)
                   const SizedBox(

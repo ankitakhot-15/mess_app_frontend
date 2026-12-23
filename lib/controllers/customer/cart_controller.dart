@@ -23,15 +23,17 @@ class CartController extends GetxController {
   int qty(String id) => lines[id]?.qty ?? 0;
 
   /// Local estimate only – the server price from `/orders/preview` is final.
-  num get subtotal =>
-      lines.values.fold<num>(0, (s, l) => s + l.item.priceFor(plan.value) * l.qty);
+  num get subtotal => lines.values
+      .fold<num>(0, (s, l) => s + l.item.priceFor(plan.value) * l.qty);
 
   Future<void> add(MessModel fromMess, MenuItem item) async {
     if (!item.available) return;
     if (lines.isNotEmpty && mess.value?.id != fromMess.id) {
       final ok = await AppDialogs.confirm(
-        title: 'नवीन मेस निवडायची?',
-        message: 'कार्टमध्ये दुसऱ्या मेसचे आयटम आहेत. ते काढून नवीन मेसमधून ऑर्डर करायची का?',
+        title: 'नवीन मेस निवडायची?'.tr,
+        message:
+            'कार्टमध्ये दुसऱ्या मेसचे आयटम आहेत. ते काढून नवीन मेसमधून ऑर्डर करायची का?'
+                .tr,
       );
       if (!ok) return;
       lines.clear();

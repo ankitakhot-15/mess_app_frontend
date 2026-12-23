@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import '../../core/app_text_styles.dart';
 import '../../core/constants/app_enums.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/services/location_service.dart';
@@ -74,7 +77,7 @@ class DeliveryHomeController extends GetxController {
       AppLogger.w('Load failed: $e', tag: 'ORDERS');
       if (!silent && requested == type.value) {
         orders.clear();
-        errorMessage.value = 'काहीतरी चूक झाली. पुन्हा प्रयत्न करा.';
+        errorMessage.value = 'काहीतरी चूक झाली. पुन्हा प्रयत्न करा.'.tr;
       }
     } finally {
       if (requested == type.value) isLoading.value = false; // always reset
@@ -90,7 +93,7 @@ class DeliveryHomeController extends GetxController {
       return await action();
     } catch (e) {
       AppLogger.w('Action failed: $e', tag: 'ACTION');
-      AppSnackbar.error('काहीतरी चूक झाली. पुन्हा प्रयत्न करा.');
+      AppSnackbar.error('काहीतरी चूक झाली. पुन्हा प्रयत्न करा.'.tr);
       return null;
     } finally {
       await AppLoader.hide(); // <- await added
@@ -103,10 +106,11 @@ class DeliveryHomeController extends GetxController {
     if (res.isSuccess) {
       isAvailable.value = value;
       final u = StorageService.user;
-      if (u != null)
+      if (u != null) {
         await StorageService.saveUser(u.copyWith(isAvailable: value));
+      }
       AppSnackbar.success(
-          value ? 'तुम्ही ड्युटीवर आहात' : 'तुम्ही ड्युटी बंद केली');
+          value ? 'तुम्ही ड्युटीवर आहात'.tr : 'तुम्ही ड्युटी बंद केली'.tr);
     } else {
       AppSnackbar.error(res.message, code: res.code);
     }
@@ -118,8 +122,69 @@ class DeliveryHomeController extends GetxController {
     _after(res.isSuccess, res.message, res.code);
   }
 
+  Future<String?> _requestDeliveryPin() async {
+    final pinController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    try {
+      return await Get.dialog<String>(
+        AlertDialog(
+          title: Text('डिलिव्हरी PIN'.tr),
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'ग्राहकाकडून मिळालेला PIN टाका.'.tr,
+                  style: AppTextStyles.bodyGrey,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: pinController,
+                  autofocus: true,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(
+                    labelText: 'डिलिव्हरी PIN'.tr,
+                    prefixIcon: const Icon(Icons.pin_rounded),
+                    counterText: '',
+                  ),
+                  maxLength: 6,
+                  validator: (value) =>
+                      value == null || !RegExp(r'^\d{6}$').hasMatch(value)
+                          ? 'PIN ६ अंकांचा असावा'.tr
+                          : null,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Get.back(),
+              child: Text('रद्द करा'.tr),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (!(formKey.currentState?.validate() ?? false)) return;
+                Get.back(result: pinController.text.trim());
+              },
+              child: Text('पुष्टी करा'.tr),
+            ),
+          ],
+        ),
+        barrierDismissible: false,
+      );
+    } finally {
+      pinController.dispose();
+    }
+  }
+
   Future<void> deliver(OrderModel o) async {
-    final res = await _withLoader(() => _repo.deliver(o.id));
+    final pin = await _requestDeliveryPin();
+    if (pin == null) return;
+
+    final res = await _withLoader(() => _repo.deliver(o.id, pin: pin));
     if (res == null) return;
     _after(res.isSuccess, res.message, res.code);
   }
@@ -171,14 +236,15 @@ class DeliveryHomeController extends GetxController {
         if (!_gpsWarned) {
           _gpsWarned = true;
           AppSnackbar.info(
-              'लोकेशन चालू करा, म्हणजे ग्राहकाला तुमची जागा दिसेल.');
+              'लोकेशन चालू करा, म्हणजे ग्राहकाला तुमची जागा दिसेल.'.tr);
         }
         return;
       }
       final res = await _repo.location(
           lat: loc.lat, lng: loc.lng, areaName: loc.areaName);
-      if (!res.isSuccess)
+      if (!res.isSuccess) {
         AppLogger.w('Location update failed: ${res.message}', tag: 'GPS');
+      }
     } catch (e) {
       AppLogger.w('GPS error: $e', tag: 'GPS');
     } finally {

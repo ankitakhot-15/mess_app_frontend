@@ -1,10 +1,7 @@
 /// All API related constants in one place.
 class ApiConstants {
   ApiConstants._();
-
-  // static const String baseUrl = 'http://10.0.2.2:5000/api/v1';
-  // static const String baseUrl = 'http://192.168.1.7:5000/api/v1';
-  static const String baseUrl = 'http://192.168.1.7:5000/api/v1';
+  static const String baseUrl = 'http://10.56.158.134:5000/api/v1';
   static const Duration timeout = Duration(seconds: 20);
 
   // ---------- auth & public (no token) ----------
@@ -28,9 +25,16 @@ class ApiConstants {
   static const String customerOrders = '/customer/orders';
   static String customerOrder(String id) => '/customer/orders/$id';
   static String customerTracking(String id) => '/customer/orders/$id/tracking';
-  
+
   static String customerCancel(String id) => '/customer/orders/$id/cancel';
   static const String paymentVerify = '/payments/verify';
+  static const String customerSubscriptions = '/customer/subscriptions';
+  static String customerSubscription(String id) =>
+      '/customer/subscriptions/$id';
+  static String customerSubscriptionRenewal(String id) =>
+      '/customer/subscriptions/$id/renew';
+  static String customerSubscriptionPause(String id) =>
+      '/customer/subscriptions/$id/pause';
 
   // ---------- mavshi ----------
   static const String mavshiStatus = '/mavshi/status';

@@ -38,9 +38,12 @@ class MessDetailController extends GetxController {
           ? mess
           : MessModel(
               id: mess.id,
-              messName: d.mess.messName.isEmpty ? mess.messName : d.mess.messName,
-              ownerName: d.mess.ownerName.isEmpty ? mess.ownerName : d.mess.ownerName,
-              areaName: d.mess.areaName.isEmpty ? mess.areaName : d.mess.areaName,
+              messName:
+                  d.mess.messName.isEmpty ? mess.messName : d.mess.messName,
+              ownerName:
+                  d.mess.ownerName.isEmpty ? mess.ownerName : d.mess.ownerName,
+              areaName:
+                  d.mess.areaName.isEmpty ? mess.areaName : d.mess.areaName,
               pincode: d.mess.pincode.isEmpty ? mess.pincode : d.mess.pincode,
               address: d.mess.address.isEmpty ? mess.address : d.mess.address,
               experienceYears: d.mess.experienceYears == 0

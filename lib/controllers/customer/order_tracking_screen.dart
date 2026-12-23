@@ -169,72 +169,113 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen>
   Widget _mapView() {
     final dropPoint = c.drop.value;
     final routePoints = c.route.toList();
+    final hasMapLocation = _shown != null || dropPoint != null;
 
     return Stack(
       fit: StackFit.expand,
       children: [
         // always-visible background, so the screen is never empty
         CustomPaint(painter: _GridPainter()),
-        FlutterMap(
-          mapController: _map,
-          options: MapOptions(
-            initialCenter: const LatLng(16.705, 74.2433), // Kolhapur
-            initialZoom: 14,
-            backgroundColor: Colors.transparent,
-            onMapReady: () {
-              _mapReady = true;
-              _fit();
-            },
-            onPositionChanged: (camera, hasGesture) {
-              if (hasGesture && _follow && mounted) {
-                setState(() => _follow = false);
-              }
-            },
-          ),
-          children: [
-            TileLayer(
-              urlTemplate: kTileUrl,
-              userAgentPackageName: kTileUserAgent,
-              errorTileCallback: (tile, error, stack) => _onTileError(error),
+        if (hasMapLocation)
+          FlutterMap(
+            mapController: _map,
+            options: MapOptions(
+              initialCenter: _shown ?? dropPoint!,
+              initialZoom: 14,
+              backgroundColor: Colors.transparent,
+              onMapReady: () {
+                _mapReady = true;
+                _fit();
+              },
+              onPositionChanged: (camera, hasGesture) {
+                if (hasGesture && _follow && mounted) {
+                  setState(() => _follow = false);
+                }
+              },
             ),
-            if (routePoints.length >= 2)
-              PolylineLayer(polylines: [
-                Polyline(
-                  points: routePoints,
-                  strokeWidth: 5,
-                  color: AppColors.primaryGreen,
-                ),
-              ]),
-            MarkerLayer(markers: [
-              if (dropPoint != null)
-                Marker(
-                  point: dropPoint,
-                  width: 48,
-                  height: 48,
-                  child: const Icon(Icons.location_on_rounded,
-                      size: 44, color: AppColors.primaryOrange),
-                ),
-              if (_shown != null)
-                Marker(
-                  point: _shown!,
-                  width: 54,
-                  height: 54,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryGreen,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 3),
-                      boxShadow: const [
-                        BoxShadow(blurRadius: 6, color: Colors.black26)
-                      ],
+            children: [
+              TileLayer(
+                urlTemplate: kTileUrl,
+                userAgentPackageName: kTileUserAgent,
+                errorTileCallback: (tile, error, stack) => _onTileError(error),
+              ),
+              if (routePoints.length >= 2)
+                PolylineLayer(polylines: [
+                  Polyline(
+                    points: routePoints,
+                    strokeWidth: 5,
+                    color: AppColors.primaryGreen,
+                  ),
+                ]),
+              MarkerLayer(markers: [
+                if (dropPoint != null)
+                  Marker(
+                    point: dropPoint,
+                    width: 48,
+                    height: 48,
+                    child: const Icon(Icons.location_on_rounded,
+                        size: 44, color: AppColors.primaryOrange),
+                  ),
+                if (_shown != null)
+                  Marker(
+                    point: _shown!,
+                    width: 54,
+                    height: 54,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryGreen,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 3),
+                        boxShadow: const [
+                          BoxShadow(blurRadius: 6, color: Colors.black26)
+                        ],
+                      ),
+                      child: const Icon(Icons.two_wheeler_rounded,
+                          size: 28, color: Colors.white),
                     ),
-                    child: const Icon(Icons.two_wheeler_rounded,
-                        size: 28, color: Colors.white),
+                  ),
+              ]),
+            ],
+          ),
+        if (!hasMapLocation)
+          Positioned.fill(
+            child: Obx(() {
+              final loaded = c.loaded.value;
+              return Center(
+                child: Container(
+                  margin: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: const [
+                      BoxShadow(blurRadius: 12, color: Colors.black12),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        loaded
+                            ? Icons.location_searching_rounded
+                            : Icons.location_on_outlined,
+                        size: 38,
+                        color: AppColors.primaryGreen,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        loaded
+                            ? 'डिलिव्हरी बॉयचे लोकेशन अजून उपलब्ध नाही'.tr
+                            : 'लोड होत आहे...'.tr,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.bodyGrey,
+                      ),
+                    ],
                   ),
                 ),
-            ]),
-          ],
-        ),
+              );
+            }),
+          ),
       ],
     );
   }
@@ -249,10 +290,12 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen>
           ? Colors.grey
           : (stale ? AppColors.primaryOrange : AppColors.primaryGreen);
       final text = !hasRider
-          ? 'लोकेशन शोधत आहे...'
+          ? 'लोकेशन शोधत आहे...'.tr
           : (stale
-              ? 'लोकेशन जुने आहे • ${_hhmm(upd)}'
-              : (upd == null ? 'लाईव्ह' : 'लाईव्ह • ${_hhmm(upd)}'));
+              ? 'लोकेशन जुने आहे • @time'.trParams({'time': _hhmm(upd)})
+              : (upd == null
+                  ? 'लाईव्ह'.tr
+                  : 'लाईव्ह • @time'.trParams({'time': _hhmm(upd)})));
 
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -278,7 +321,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen>
   }
 
   Widget _steps(int current) {
-    const labels = ['तयारी सुरू', 'वाटेत आहे', 'पोहोचले'];
+    final labels = ['तयारी सुरू'.tr, 'वाटेत आहे'.tr, 'पोहोचले'.tr];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -322,13 +365,13 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              name.isEmpty ? 'डिलिव्हरी बॉय' : name,
+              name.isEmpty ? 'डिलिव्हरी बॉय'.tr : name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.cardTitle,
             ),
             Text(
-              area.isEmpty ? 'तुमची ऑर्डर घेऊन येत आहे' : 'सध्या: $area',
+              area.isEmpty ? 'तुमची ऑर्डर घेऊन येत आहे'.tr : 'सध्या: $area',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.caption,
@@ -435,15 +478,15 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen>
 
       String headline;
       if (step == 2) {
-        headline = 'ऑर्डर पोहोचली 🎉';
+        headline = 'ऑर्डर पोहोचली 🎉'.tr;
       } else if (!hasRider) {
         headline = loaded
-            ? 'डिलिव्हरी बॉयचे लोकेशन अजून उपलब्ध नाही'
-            : 'लोड होत आहे...';
+            ? 'डिलिव्हरी बॉयचे लोकेशन अजून उपलब्ध नाही'.tr
+            : 'लोड होत आहे...'.tr;
       } else if (eta != null) {
         headline = 'साधारण $eta मिनिटांत पोहोचेल';
       } else {
-        headline = 'डिलिव्हरी बॉय वाटेत आहे';
+        headline = 'डिलिव्हरी बॉय वाटेत आहे'.tr;
       }
 
       final bottomInset = MediaQuery.of(context).padding.bottom;
@@ -464,7 +507,9 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen>
             if (km != null && step != 2)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text('${km.toStringAsFixed(1)} किमी दूर',
+                child: Text(
+                    '@distance किमी दूर'
+                        .trParams({'distance': km.toStringAsFixed(1)}),
                     style: AppTextStyles.caption),
               ),
             const SizedBox(height: 14),
@@ -526,9 +571,9 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen>
                     color: Colors.black87,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Text(
-                    'नकाशा लोड होत नाही. इंटरनेट तपासा.',
-                    style: TextStyle(color: Colors.white, fontSize: 12),
+                  child: Text(
+                    'नकाशा लोड होत नाही. इंटरनेट तपासा.'.tr,
+                    style: const TextStyle(color: Colors.white, fontSize: 12),
                   ),
                 ),
               ),

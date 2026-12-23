@@ -11,13 +11,15 @@ class StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = OrderStatus.color(status);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: Responsive.w(10), vertical: Responsive.w(4)),
+      padding: EdgeInsets.symmetric(
+          horizontal: Responsive.w(10), vertical: Responsive.w(4)),
       decoration: BoxDecoration(
-        color: c.withOpacity(0.12),
+        color: c.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(Responsive.w(20)),
       ),
       child: Text(OrderStatus.label(status),
-          style: AppTextStyles.caption.copyWith(color: c, fontWeight: FontWeight.w700)),
+          style: AppTextStyles.caption
+              .copyWith(color: c, fontWeight: FontWeight.w700)),
     );
   }
 }

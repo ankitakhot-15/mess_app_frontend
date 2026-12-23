@@ -4,6 +4,7 @@ import '../controllers/customer/checkout_controller.dart';
 import '../controllers/customer/customer_home_controller.dart';
 import '../controllers/customer/customer_orders_controller.dart';
 import '../controllers/customer/customer_profile_controller.dart';
+import '../controllers/customer/customer_subscriptions_controller.dart';
 import '../controllers/customer/customer_shell_controller.dart';
 import '../controllers/customer/mess_detail_controller.dart';
 import '../controllers/customer/order_detail_controller.dart';
@@ -34,7 +35,8 @@ class AppPages {
     GetPage(
       name: AppRoutes.login,
       page: () => const LoginScreen(),
-      binding: BindingsBuilder(() => Get.lazyPut<LoginController>(() => LoginController())),
+      binding: BindingsBuilder(
+          () => Get.lazyPut<LoginController>(() => LoginController())),
     ),
     GetPage(
       name: AppRoutes.register,
@@ -54,6 +56,8 @@ class AppPages {
         Get.put<CustomerShellController>(CustomerShellController());
         Get.put<CustomerHomeController>(CustomerHomeController());
         Get.put<CustomerOrdersController>(CustomerOrdersController());
+        Get.put<CustomerSubscriptionsController>(
+            CustomerSubscriptionsController());
         Get.put<CustomerProfileController>(CustomerProfileController());
       }),
     ),
@@ -61,8 +65,8 @@ class AppPages {
       name: AppRoutes.messDetail,
       page: () => const MessDetailScreen(),
       middlewares: [RoleMiddleware(UserRole.customer)],
-      binding: BindingsBuilder(
-          () => Get.lazyPut<MessDetailController>(() => MessDetailController())),
+      binding: BindingsBuilder(() =>
+          Get.lazyPut<MessDetailController>(() => MessDetailController())),
     ),
     GetPage(
       name: AppRoutes.checkout,
@@ -75,8 +79,8 @@ class AppPages {
       name: AppRoutes.orderDetail,
       page: () => const OrderDetailScreen(),
       middlewares: [RoleMiddleware(UserRole.customer)],
-      binding: BindingsBuilder(
-          () => Get.lazyPut<OrderDetailController>(() => OrderDetailController())),
+      binding: BindingsBuilder(() =>
+          Get.lazyPut<OrderDetailController>(() => OrderDetailController())),
     ),
 
     // ---------------- MAVSHI (mess owner) ----------------
@@ -84,8 +88,8 @@ class AppPages {
       name: AppRoutes.mavshiHome,
       page: () => const MavshiHomeScreen(),
       middlewares: [RoleMiddleware(UserRole.mavshi)],
-      binding: BindingsBuilder(
-          () => Get.lazyPut<MavshiHomeController>(() => MavshiHomeController())),
+      binding: BindingsBuilder(() =>
+          Get.lazyPut<MavshiHomeController>(() => MavshiHomeController())),
     ),
 
     // ---------------- DELIVERY BOY ----------------
@@ -93,8 +97,8 @@ class AppPages {
       name: AppRoutes.deliveryHome,
       page: () => const DeliveryHomeScreen(),
       middlewares: [RoleMiddleware(UserRole.delivery)],
-      binding: BindingsBuilder(
-          () => Get.lazyPut<DeliveryHomeController>(() => DeliveryHomeController())),
+      binding: BindingsBuilder(() =>
+          Get.lazyPut<DeliveryHomeController>(() => DeliveryHomeController())),
     ),
 
     // ---------------- COMMON ----------------
@@ -102,8 +106,8 @@ class AppPages {
       name: AppRoutes.notifications,
       page: () => const NotificationsScreen(),
       middlewares: [AuthMiddleware()],
-      binding: BindingsBuilder(
-          () => Get.lazyPut<NotificationController>(() => NotificationController())),
+      binding: BindingsBuilder(() =>
+          Get.lazyPut<NotificationController>(() => NotificationController())),
     ),
   ];
 }

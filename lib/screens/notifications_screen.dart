@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../app/app_routes.dart';
 import '../controllers/notification_controller.dart';
+import '../controllers/customer/customer_shell_controller.dart';
+import '../controllers/customer/customer_subscriptions_controller.dart';
 import '../core/app_colors.dart';
 import '../core/app_text_styles.dart';
+import '../core/constants/app_enums.dart';
 import '../core/responsive.dart';
 import '../core/utils/date_helper.dart';
+import '../core/utils/storage_service.dart';
 import '../widgets/app_loader.dart';
 import '../widgets/panel.dart';
 import '../widgets/state_views.dart';
@@ -21,11 +26,12 @@ class NotificationsScreen extends GetView<NotificationController> {
       appBar: AppBar(
         backgroundColor: AppColors.primaryGreen,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: Text('सूचना', style: AppTextStyles.subHeading.copyWith(color: Colors.white)),
+        title: Text('सूचना'.tr,
+            style: AppTextStyles.subHeading.copyWith(color: Colors.white)),
         actions: [
           TextButton(
             onPressed: controller.markAllRead,
-            child: Text('सर्व वाचले',
+            child: Text('सर्व वाचले'.tr,
                 style: AppTextStyles.label.copyWith(color: Colors.white)),
           ),
         ],
@@ -52,15 +58,37 @@ class NotificationsScreen extends GetView<NotificationController> {
                             onRetry: controller.load);
                       }
                       if (controller.items.isEmpty) {
-                        return const EmptyView(emoji: '🔔', text: 'सूचना नाहीत');
+                        return EmptyView(emoji: '🔔', text: 'सूचना नाहीत'.tr);
                       }
                       return Column(
                         children: controller.items
                             .map((n) => Panel(
-                                  margin: EdgeInsets.only(bottom: Responsive.w(10)),
-                                  onTap: () => controller.markRead(n),
+                                  margin:
+                                      EdgeInsets.only(bottom: Responsive.w(10)),
+                                  onTap: () async {
+                                    await controller.markRead(n);
+                                    if (StorageService.user?.role ==
+                                            UserRole.customer &&
+                                        n.orderId.isNotEmpty) {
+                                      Get.toNamed(
+                                        AppRoutes.orderDetail,
+                                        arguments: n.orderId,
+                                      );
+                                    } else if (StorageService.user?.role ==
+                                            UserRole.customer &&
+                                        n.subscriptionId.isNotEmpty) {
+                                      Get.back();
+                                      Get.find<CustomerShellController>()
+                                          .tab
+                                          .value = 2;
+                                      Get.find<
+                                              CustomerSubscriptionsController>()
+                                          .load();
+                                    }
+                                  },
                                   child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Icon(Icons.circle,
                                           size: Responsive.w(10),
@@ -70,18 +98,67 @@ class NotificationsScreen extends GetView<NotificationController> {
                                       SizedBox(width: Responsive.w(8)),
                                       Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             if (n.title.isNotEmpty)
                                               Text(n.title,
-                                                  style: AppTextStyles.cardTitle.copyWith(
-                                                      fontWeight: n.isRead
-                                                          ? FontWeight.w500
-                                                          : FontWeight.w800)),
+                                                  style: AppTextStyles.cardTitle
+                                                      .copyWith(
+                                                          fontWeight: n.isRead
+                                                              ? FontWeight.w500
+                                                              : FontWeight
+                                                                  .w800)),
                                             if (n.message.isNotEmpty)
-                                              Text(n.message, style: AppTextStyles.body),
+                                              Text(n.message,
+                                                  style: AppTextStyles.body),
+                                            if (StorageService.user?.role ==
+                                                    UserRole.customer &&
+                                                n.hasAcceptedDeliveryPin)
+                                              Padding(
+                                                padding: EdgeInsets.only(
+                                                  top: Responsive.w(8),
+                                                ),
+                                                child: Container(
+                                                  padding: EdgeInsets.symmetric(
+                                                    horizontal:
+                                                        Responsive.w(12),
+                                                    vertical: Responsive.w(8),
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: AppColors.cream,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                      Responsive.w(10),
+                                                    ),
+                                                  ),
+                                                  child: Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      Text(
+                                                        '${'डिलिव्हरी PIN'.tr}: ',
+                                                        style: AppTextStyles
+                                                            .caption,
+                                                      ),
+                                                      SelectableText(
+                                                        n.deliveryPin,
+                                                        style: AppTextStyles
+                                                            .subHeading
+                                                            .copyWith(
+                                                          color: AppColors
+                                                              .primaryGreen,
+                                                          letterSpacing: 4,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
                                             if (n.createdAt.isNotEmpty)
-                                              Text(DateHelper.fromApi(n.createdAt),
+                                              Text(
+                                                  DateHelper.fromApi(
+                                                      n.createdAt),
                                                   style: AppTextStyles.caption),
                                           ],
                                         ),

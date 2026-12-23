@@ -10,12 +10,12 @@ class LocationHelper {
     // 1. Device location (GPS) switch
     if (!await Geolocator.isLocationServiceEnabled()) {
       final open = await _confirm(
-        title: 'लोकेशन चालू करा',
-        message: 'ऑर्डर डिलिव्हरीसाठी कृपया तुमचे लोकेशन चालू करा.',
-        okText: 'सेटिंग्ज उघडा',
+        title: 'लोकेशन चालू करा'.tr,
+        message: 'ऑर्डर डिलिव्हरीसाठी कृपया तुमचे लोकेशन चालू करा.'.tr,
+        okText: 'सेटिंग्ज उघडा'.tr,
       );
       if (open != true) {
-        _toast('लोकेशन बंद आहे. कृपया चालू करा.');
+        _toast('लोकेशन बंद आहे. कृपया चालू करा.'.tr);
         return false;
       }
 
@@ -27,7 +27,7 @@ class LocationHelper {
       await Future.delayed(const Duration(milliseconds: 500));
 
       if (!await Geolocator.isLocationServiceEnabled()) {
-        _toast('लोकेशन अजूनही बंद आहे. कृपया चालू करा.');
+        _toast('लोकेशन अजूनही बंद आहे. कृपया चालू करा.'.tr);
         return false;
       }
     }
@@ -38,15 +38,16 @@ class LocationHelper {
       permission = await Geolocator.requestPermission();
     }
     if (permission == LocationPermission.denied) {
-      _toast('लोकेशन परवानगी नाकारली आहे.');
+      _toast('लोकेशन परवानगी नाकारली आहे.'.tr);
       return false;
     }
     if (permission == LocationPermission.deniedForever) {
       final open = await _confirm(
-        title: 'परवानगी आवश्यक',
+        title: 'परवानगी आवश्यक'.tr,
         message:
-            'लोकेशन परवानगी कायमची बंद आहे. कृपया अ‍ॅप सेटिंग्जमधून चालू करा.',
-        okText: 'अ‍ॅप सेटिंग्ज',
+            'लोकेशन परवानगी कायमची बंद आहे. कृपया अ‍ॅप सेटिंग्जमधून चालू करा.'
+                .tr,
+        okText: 'अ‍ॅप सेटिंग्ज'.tr,
       );
       if (open == true) await Geolocator.openAppSettings();
       return false;

@@ -5,7 +5,8 @@ class OrderItemModel {
   final num price;
   final int quantity;
 
-  const OrderItemModel({required this.name, required this.price, required this.quantity});
+  const OrderItemModel(
+      {required this.name, required this.price, required this.quantity});
 
   factory OrderItemModel.fromJson(Map<String, dynamic> j) {
     final menu = J.map(j['menuItem']);
@@ -42,6 +43,7 @@ class OrderModel {
   final String customerMobile;
   final String deliveryBoyName;
   final String createdAt;
+  final String deliveryPin;
 
   const OrderModel({
     required this.id,
@@ -67,9 +69,11 @@ class OrderModel {
     required this.customerMobile,
     required this.deliveryBoyName,
     required this.createdAt,
+    this.deliveryPin = '',
   });
 
   bool get isCod => paymentMethod == 'COD';
+  bool get hasValidDeliveryPin => RegExp(r'^\d{6}$').hasMatch(deliveryPin);
   String get shortId => orderNumber.isNotEmpty
       ? orderNumber
       : (id.length > 6 ? id.substring(id.length - 6).toUpperCase() : id);
@@ -78,18 +82,22 @@ class OrderModel {
     // delivery can be {address, pincode, areaName} or flat fields
     final d = j['delivery'] is Map
         ? J.map(j['delivery'])
-        : (j['deliveryAddress'] is Map ? J.map(j['deliveryAddress']) : <String, dynamic>{});
+        : (j['deliveryAddress'] is Map
+            ? J.map(j['deliveryAddress'])
+            : <String, dynamic>{});
     final pricing = J.map(j['pricing']);
     final mavshi = J.map(j['mavshi']);
     final customer = J.map(j['customer']);
     final boy = J.map(j['deliveryBoy']);
+    final payment = J.map(j['payment']);
     final refund = J.map(j['refund']);
 
     String refundInfo = '';
     if (refund.isNotEmpty) {
       final st = J.firstStr(refund, ['status']);
       final amt = refund['amount'];
-      refundInfo = [if (st.isNotEmpty) st, if (amt != null) '₹$amt'].join(' • ');
+      refundInfo =
+          [if (st.isNotEmpty) st, if (amt != null) '₹$amt'].join(' • ');
     } else if (j['refundStatus'] != null) {
       refundInfo = J.str(j['refundStatus']);
     }
@@ -101,12 +109,15 @@ class OrderModel {
       plan: J.str(j['plan']),
       startDate: J.str(j['startDate']),
       items: J.list(j['items']).map(OrderItemModel.fromJson).toList(),
-      subtotal: J.number(j['subtotal'] ?? j['itemsTotal'] ?? pricing['subtotal']),
-      deliveryCharge: J.number(j['deliveryCharge'] ?? pricing['deliveryCharge']),
+      subtotal:
+          J.number(j['subtotal'] ?? j['itemsTotal'] ?? pricing['subtotal']),
+      deliveryCharge:
+          J.number(j['deliveryCharge'] ?? pricing['deliveryCharge']),
       total: J.number(j['total'] ?? j['totalAmount'] ?? pricing['total']),
-      paymentMethod: J.str(j['paymentMethod']),
-      paymentStatus: J.str(j['paymentStatus']),
-      address: J.firstStr(d, ['address'], j['deliveryAddress'] is String ? J.str(j['deliveryAddress']) : ''),
+      paymentMethod: J.firstStr(j, ['paymentMethod'], J.str(payment['method'])),
+      paymentStatus: J.firstStr(j, ['paymentStatus'], J.str(payment['status'])),
+      address: J.firstStr(d, ['address'],
+          j['deliveryAddress'] is String ? J.str(j['deliveryAddress']) : ''),
       pincode: J.firstStr(d, ['pincode'], J.str(j['pincode'])),
       areaName: J.firstStr(d, ['areaName'], J.str(j['areaName'])),
       notes: J.str(j['notes']),
@@ -114,11 +125,28 @@ class OrderModel {
       refundInfo: refundInfo,
       etaText: J.firstStr(j, ['etaMessage', 'eta']),
       messName: J.firstStr(mavshi, ['messName'], J.str(j['messName'])),
-      customerName: J.firstStr(customer, ['fullName'], J.str(j['customerName'])),
-      customerMobile: J.firstStr(customer, ['mobile'], J.str(j['customerMobile'])),
-      deliveryBoyName: J.firstStr(boy, ['fullName'], J.str(j['deliveryBoyName'])),
+      customerName:
+          J.firstStr(customer, ['fullName'], J.str(j['customerName'])),
+      customerMobile:
+          J.firstStr(customer, ['mobile'], J.str(j['customerMobile'])),
+      deliveryBoyName:
+          J.firstStr(boy, ['fullName'], J.str(j['deliveryBoyName'])),
       createdAt: J.str(j['createdAt']),
+      deliveryPin: J.str(j['deliveryPin']),
     );
+  }
+
+  factory OrderModel.fromApiData(dynamic data) {
+    final responseData = J.map(data);
+    final nestedOrder = J.map(responseData['order']);
+    if (nestedOrder.isEmpty) return OrderModel.fromJson(responseData);
+
+    final orderData = <String, dynamic>{...responseData, ...nestedOrder};
+    if (nestedOrder['deliveryPin'] == null &&
+        responseData['deliveryPin'] != null) {
+      orderData['deliveryPin'] = responseData['deliveryPin'];
+    }
+    return OrderModel.fromJson(orderData);
   }
 }
 
@@ -128,7 +156,10 @@ class OrderPreview {
   final num deliveryCharge;
   final num total;
 
-  const OrderPreview({required this.subtotal, required this.deliveryCharge, required this.total});
+  const OrderPreview(
+      {required this.subtotal,
+      required this.deliveryCharge,
+      required this.total});
 
   factory OrderPreview.fromJson(Map<String, dynamic> j) {
     final p = j['pricing'] is Map
@@ -175,7 +206,9 @@ class PlaceOrderResult {
     final orderMap = j['order'] is Map ? J.map(j['order']) : j;
     return PlaceOrderResult(
       order: OrderModel.fromJson(orderMap),
-      razorpay: j['razorpay'] is Map ? RazorpayInfo.fromJson(J.map(j['razorpay'])) : null,
+      razorpay: j['razorpay'] is Map
+          ? RazorpayInfo.fromJson(J.map(j['razorpay']))
+          : null,
     );
   }
 }
@@ -185,6 +218,7 @@ class OrderRequest {
   final String mavshiId;
   final String plan;
   final String startDate;
+  final String deliveryTime;
   final Map<String, int> items; // menuItemId -> quantity
   final String address;
   final String pincode;
@@ -196,6 +230,7 @@ class OrderRequest {
     required this.mavshiId,
     required this.plan,
     required this.startDate,
+    required this.deliveryTime,
     required this.items,
     required this.address,
     required this.pincode,
@@ -208,6 +243,7 @@ class OrderRequest {
         'mavshiId': mavshiId,
         'plan': plan,
         'startDate': startDate,
+        'deliveryTime': deliveryTime,
         'items': items.entries
             .map((e) => {'menuItemId': e.key, 'quantity': e.value})
             .toList(),

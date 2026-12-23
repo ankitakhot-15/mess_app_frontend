@@ -10,7 +10,8 @@ class AuthRepository {
   final ApiService _api;
   AuthRepository(this._api);
 
-  Future<ApiResponse<AuthData>> login({required String mobile, required String password}) =>
+  Future<ApiResponse<AuthData>> login(
+          {required String mobile, required String password}) =>
       _api.post<AuthData>(
         ApiConstants.login,
         requiresAuth: false,
@@ -80,7 +81,8 @@ class AuthRepository {
         parser: (d) => AuthData.fromJson(J.map(d)),
       );
 
-  Future<ApiResponse<List<ServiceArea>>> serviceAreas() => _api.get<List<ServiceArea>>(
+  Future<ApiResponse<List<ServiceArea>>> serviceAreas() =>
+      _api.get<List<ServiceArea>>(
         ApiConstants.serviceAreas,
         requiresAuth: false,
         parser: ServiceArea.parseList,
