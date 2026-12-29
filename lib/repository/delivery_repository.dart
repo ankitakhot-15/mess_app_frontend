@@ -58,4 +58,9 @@ class DeliveryRepository {
         body: {'isAvailable': isAvailable},
         parser: (_) => true,
       );
+  Future<ApiResponse<List<Map<String, dynamic>>>> pausedToday() =>
+      _api.get<List<Map<String, dynamic>>>(
+        ApiConstants.deliveryPausedToday,
+        parser: (d) => J.list(d),
+      );
 }

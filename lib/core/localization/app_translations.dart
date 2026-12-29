@@ -354,6 +354,11 @@ class AppTranslations extends Translations {
     'ही सबस्क्रिप्शन आज संपेल.': 'This subscription expires today.',
     'ही सबस्क्रिप्शन @days दिवसांत संपेल.':
         'This subscription expires in @days days.',
+    'आज पॉज – डिलिव्हरी करू नका': 'Paused today – do not deliver',
+    '@date रोजी डिलिव्हरी करायची आहे': 'Delivery is due on @date',
+    'पान @page / @total': 'Page @page of @total',
+    'मागे': 'Previous',
+    'पुढे': 'Next',
   };
 
   @override

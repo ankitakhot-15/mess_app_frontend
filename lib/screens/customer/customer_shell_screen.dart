@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:mayechi_chav/widgets/page_bar.dart';
 import '../../app/app_routes.dart';
 import '../../controllers/customer/customer_home_controller.dart';
 import '../../controllers/customer/customer_orders_controller.dart';
@@ -501,15 +502,30 @@ class _OrdersTab extends GetView<CustomerOrdersController> {
             if (controller.orders.isEmpty) {
               return EmptyView(emoji: '🧾', text: 'ऑर्डर सापडल्या नाहीत'.tr);
             }
+            // return Column(
+            //   children: controller.orders
+            //       .map((o) => OrderCard(
+            //             order: o,
+            //             showMess: true,
+            //             onTap: () =>
+            //                 Get.toNamed(AppRoutes.orderDetail, arguments: o.id),
+            //           ))
+            //       .toList(),
+            // );
             return Column(
-              children: controller.orders
-                  .map((o) => OrderCard(
-                        order: o,
-                        showMess: true,
-                        onTap: () =>
-                            Get.toNamed(AppRoutes.orderDetail, arguments: o.id),
-                      ))
-                  .toList(),
+              children: [
+                ...controller.orders.map((o) => OrderCard(
+                      order: o,
+                      showMess: true,
+                      onTap: () =>
+                          Get.toNamed(AppRoutes.orderDetail, arguments: o.id),
+                    )),
+                PageBar(
+                  page: controller.page.value,
+                  totalPages: controller.totalPages.value,
+                  onChanged: controller.setPage,
+                ),
+              ],
             );
           }),
         ],

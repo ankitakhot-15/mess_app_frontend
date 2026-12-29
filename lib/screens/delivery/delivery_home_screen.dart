@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:mayechi_chav/core/utils/date_helper.dart';
 import '../../app/app_routes.dart';
 import '../../controllers/delivery/delivery_home_controller.dart';
 import '../../core/app_colors.dart';
@@ -134,20 +135,53 @@ class DeliveryHomeScreen extends GetView<DeliveryHomeController> {
     controller.reportTraffic(o, level, note);
   }
 
-  List<Widget> _actions(OrderModel o) {
-    if (controller.type.value != 'active') return const [];
+  Widget _pausedCard() => Obx(() {
+        if (controller.pausedToday.isEmpty) return const SizedBox.shrink();
+        return Panel(
+          margin: EdgeInsets.only(bottom: Responsive.w(14)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('आज पॉज – डिलिव्हरी करू नका'.tr,
+                  style: AppTextStyles.cardTitle
+                      .copyWith(color: AppColors.primaryOrange)),
+              for (final p in controller.pausedToday) ...[
+                SizedBox(height: Responsive.w(8)),
+                Text('${p['customerName'] ?? ''}', style: AppTextStyles.body),
+                Text('${p['address'] ?? ''}', style: AppTextStyles.caption),
+              ],
+            ],
+          ),
+        );
+      });
 
-    if (_pickupStatuses.contains(o.status)) {
+  Widget _note(String text) => Text(text,
+      style: AppTextStyles.label.copyWith(color: AppColors.primaryOrange));
+  List<Widget> _actions(OrderModel o) {
+    // if (controller.type.value != 'active') return const [];
+
+    // if (_pickupStatuses.contains(o.status)) {
+    //   return [
+    //     CommonButton(
+    //       text: 'ऑर्डर उचलली – निघालो'.tr,
+    //       icon: Icons.local_shipping_rounded,
+    //       onPressed: () async {
+    //         final locationOn = await LocationHelper.ensureLocationOn();
+    //         if (!locationOn) return; // error message already shown
+    //         controller.pickup(o); // runs only when location is ON
+    //       },
+    //     ),
+    //   ];
+    // }
+    if (controller.pausedToday.any((p) => p['subscriptionId'] == o.id)) {
+      return [_note('आज पॉज – डिलिव्हरी करू नका'.tr)];
+    }
+    // yyyy-MM-dd strings compare in date order
+    if (o.startDate.compareTo(DateHelper.api(DateTime.now())) > 0 &&
+        o.startDate.length == 10) {
       return [
-        CommonButton(
-          text: 'ऑर्डर उचलली – निघालो'.tr,
-          icon: Icons.local_shipping_rounded,
-          onPressed: () async {
-            final locationOn = await LocationHelper.ensureLocationOn();
-            if (!locationOn) return; // error message already shown
-            controller.pickup(o); // runs only when location is ON
-          },
-        ),
+        _note('@date रोजी डिलिव्हरी करायची आहे'
+            .trParams({'date': DateHelper.fromApi(o.startDate)}))
       ];
     }
     if (o.status == OrderStatus.outForDelivery) {
@@ -221,6 +255,8 @@ class DeliveryHomeScreen extends GetView<DeliveryHomeController> {
                     _dutyCard(),
                     SizedBox(height: Responsive.w(14)),
                     _liveLocationCard(),
+                    SizedBox(height: Responsive.w(14)),
+                    _pausedCard(),
                     SizedBox(height: Responsive.w(14)),
                     _typeTabs(),
                     SizedBox(height: Responsive.w(14)),

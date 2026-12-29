@@ -78,10 +78,18 @@ class CustomerRepository {
         parser: (_) => true,
       );
 
-  Future<ApiResponse<List<OrderModel>>> orders({String? status}) =>
+  // Future<ApiResponse<List<OrderModel>>> orders({String? status}) =>
+  //     _api.get<List<OrderModel>>(
+  //       ApiConstants.customerOrders,
+  //       query: {'status': status},
+  //       parser: (d) =>
+  //           _listOf(d, ['orders', 'items']).map(OrderModel.fromJson).toList(),
+  //     );
+  Future<ApiResponse<List<OrderModel>>> orders(
+          {String? status, int page = 1}) =>
       _api.get<List<OrderModel>>(
         ApiConstants.customerOrders,
-        query: {'status': status},
+        query: {'status': status, 'page': '$page', 'limit': '5'},
         parser: (d) =>
             _listOf(d, ['orders', 'items']).map(OrderModel.fromJson).toList(),
       );

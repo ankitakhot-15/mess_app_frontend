@@ -1,6 +1,7 @@
 /// All API related constants in one place.
 class ApiConstants {
   ApiConstants._();
+  // static const String baseUrl = 'http://10.56.158.134:5000/api/v1';
   static const String baseUrl = 'http://10.56.158.134:5000/api/v1';
   static const Duration timeout = Duration(seconds: 20);
 
@@ -52,6 +53,14 @@ class ApiConstants {
   static String deliveryTraffic(String id) => '/delivery/orders/$id/traffic';
   static const String deliveryLocation = '/delivery/location';
   static const String deliveryAvailability = '/delivery/availability';
+  static const String deliveryPausedToday =
+      '/delivery/subscriptions/paused-today';
+
+  // ---------- subscriptions (mess owner / delivery) ----------
+  static const String mavshiSubscriptions = '/mavshi/subscriptions';
+  static const String deliverySubscriptions = '/delivery/subscriptions';
+  static String deliverySubscriptionDeliver(String id) =>
+      '/delivery/subscriptions/$id/deliver';
 }
 
 /// Error codes used by the app itself (HTTP codes are used as-is).

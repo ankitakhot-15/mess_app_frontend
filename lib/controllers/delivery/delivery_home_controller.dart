@@ -19,6 +19,8 @@ import '../../widgets/app_loader.dart';
 class DeliveryHomeController extends GetxController {
   final DeliveryRepository _repo = Get.find<DeliveryRepository>();
   final LocationService _location = LocationService();
+    final RxList<Map<String, dynamic>> pausedToday =
+      <Map<String, dynamic>>[].obs;
 
   /// 'active' | 'history'  (API `type`)
   final RxString type = 'active'.obs;
@@ -40,6 +42,10 @@ class DeliveryHomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+      Future<void> loadPaused() async {
+    final res = await _repo.pausedToday();
+    if (res.isSuccess) pausedToday.assignAll(res.data!);
+  }
     load();
     // pick up newly assigned orders
     _poll = Timer.periodic(const Duration(seconds: 45), (_) {
